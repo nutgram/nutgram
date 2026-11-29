@@ -258,7 +258,7 @@ class Nutgram extends ResolveHandlers
 
     public function getHydrator(): Hydrator
     {
-        return $this->hydrator;
+        return $this->container->get(Hydrator::class);
     }
 
     public function bindParameter(string $name, callable $resolver): \SergiX44\Container\Definition

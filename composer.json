@@ -68,7 +68,8 @@
     "scripts": {
         "test": "@php vendor/bin/pest --fail-on-warning --fail-on-deprecation",
         "test-coverage": "@php vendor/bin/pest --coverage --coverage-clover=coverage.xml --fail-on-warning --fail-on-deprecation",
-        "phpstan": "@php vendor/bin/phpstan analyse"
+        "phpstan": "@php vendor/bin/phpstan analyse",
+        "rector": "@php vendor/bin/rector"
     },
     "config": {
         "sort-packages": true,
