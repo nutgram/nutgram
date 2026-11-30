@@ -31,8 +31,10 @@ arch('check that Type Resolvers extends ConcreteResolver')
     ->toExtend(ConcreteResolver::class);
 
 it('ensures all Telegram types have their properties in sync', function () {
-    $docTypes = json_decode(file_get_contents('https://raw.githubusercontent.com/Lukasss93/telegram-bot-api-scraper/refs/heads/master/build/objects.json'),
-        true);
+    $docTypes = json_decode(
+        file_get_contents('https://raw.githubusercontent.com/Lukasss93/telegram-bot-api-scraper/refs/heads/master/build/objects.json'),
+        true
+    );
 
     $types = getTelegramTypes([TelegramTypeContext::NonAbstract, TelegramTypeContext::NonInterface]);
 
