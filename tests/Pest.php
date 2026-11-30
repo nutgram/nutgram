@@ -98,6 +98,7 @@ function getTelegramTypes(TelegramTypeContext|array $context = TelegramTypeConte
             $matches = match ($typeContext) {
                 TelegramTypeContext::All => true,
                 TelegramTypeContext::NonAbstract => !$class->isAbstract(),
+                TelegramTypeContext::NonInterface => !$class->isInterface(),
                 TelegramTypeContext::Abstract => $class->isAbstract(),
                 TelegramTypeContext::Interface => $class->isInterface(),
                 TelegramTypeContext::Buildable => $class->getConstructor()?->getDeclaringClass()->getName() === $class->getName(),

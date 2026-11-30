@@ -30,6 +30,37 @@ arch('check that Type Resolvers extends ConcreteResolver')
     ->expect('SergiX44\Nutgram\Telegram\Types\Internal\Resolvers')
     ->toExtend(ConcreteResolver::class);
 
+it('ensures all Telegram types have their properties in sync', function () {
+    $docTypes = json_decode(file_get_contents('https://raw.githubusercontent.com/Lukasss93/telegram-bot-api-scraper/refs/heads/master/build/objects.json'),
+        true);
+
+    $types = getTelegramTypes([TelegramTypeContext::NonAbstract, TelegramTypeContext::NonInterface]);
+
+    $errors = [];
+    foreach ($docTypes as $docType) {
+        if ($docType['virtual']) {
+            continue;
+        }
+
+        $type = array_find($types, fn ($type) => $type->getShortName() === $docType['name']);
+
+        if ($type === null) {
+            $errors[] = "Type {$docType['name']} not found";
+            continue;
+        }
+
+        foreach ($docType['fields'] as $docProperty) {
+            try {
+                $type->getProperty($docProperty['name']);
+            } catch (ReflectionException) {
+                $errors[] = "Property {$docProperty['name']} not found in type {$docType['name']}";
+            }
+        }
+    }
+
+    expect($errors)->toBe([]);
+});
+
 test('check that abstract Telegram Input Types have a ConcreteResolver attribute', function () {
     $types = getTelegramTypes([TelegramTypeContext::Abstract, TelegramTypeContext::Interface]);
 

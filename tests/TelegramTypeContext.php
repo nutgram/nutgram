@@ -6,6 +6,7 @@ enum TelegramTypeContext
 {
     case All;
     case NonAbstract;
+    case NonInterface;
     case Abstract;
     case Interface;
     case Buildable;
