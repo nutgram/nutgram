@@ -2,6 +2,14 @@
 
 All notable changes to `nutgram` will be documented in this file.
 
+## 4.53.4 - 2026-11-30
+
+### What's Changed
+
+* fix: add ChatInviteLink subscription_period and subscription_price by @manch1915 in https://github.com/nutgram/nutgram/pull/1036
+
+**Full Changelog**: https://github.com/nutgram/nutgram/compare/4.53.3...4.53.4
+
 ## 4.53.3 - 2026-11-30
 
 ### What's Changed
