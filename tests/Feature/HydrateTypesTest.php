@@ -225,7 +225,7 @@ it('hydrates the can_delete_sent_messages business bot right', function () {
 it('hydrates the subscription fields of a chat invite link', function () {
     $hydrator = Nutgram::fake()->getContainer()->get(Hydrator::class);
 
-    $result = $hydrator->hydrate([
+    $result = $hydrator->hydrate(ChatInviteLink::class, [
         'invite_link' => 'https://t.me/+AbCdEfGhIjKlMnOp',
         'creator' => [
             'id' => 12345,
@@ -237,7 +237,7 @@ it('hydrates the subscription fields of a chat invite link', function () {
         'is_revoked' => false,
         'subscription_period' => 2592000,
         'subscription_price' => 100,
-    ], ChatInviteLink::class);
+    ]);
 
     expect(property_exists($result, 'subscription_period'))->toBeTrue()
         ->and(property_exists($result, 'subscription_price'))->toBeTrue()
