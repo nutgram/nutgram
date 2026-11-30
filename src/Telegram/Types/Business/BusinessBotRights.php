@@ -25,6 +25,12 @@ class BusinessBotRights extends BaseType
     /**
      * Optional. True, if the bot can delete messages sent by the bot
      */
+    public ?bool $can_delete_sent_messages = null;
+
+    /**
+     * Optional. True, if the bot can delete messages sent by the bot
+     * @deprecated Please use the "can_delete_sent_messages" field instead.
+     */
     public ?bool $can_delete_outgoing_messages = null;
 
     /**
