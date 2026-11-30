@@ -2,6 +2,7 @@
 
 use SergiX44\Nutgram\Hydrator\Hydrator;
 use SergiX44\Nutgram\Nutgram;
+use SergiX44\Nutgram\Telegram\Types\Business\BusinessConnection;
 use SergiX44\Nutgram\Telegram\Types\Message\Message;
 use SergiX44\Nutgram\Telegram\Types\Payment\TonNft;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\RichText\RichTextBold;
@@ -191,4 +192,28 @@ it('hydrates owned gifts without next_offset', function () {
 
     expect($result)->toBeInstanceOf(OwnedGifts::class)
         ->and($result->next_offset)->toBeNull();
+});
+
+it('hydrates the can_delete_sent_messages business bot right', function () {
+    $hydrator = Nutgram::fake()->getContainer()->get(Hydrator::class);
+
+    $result = $hydrator->hydrate([
+        'id' => '123456',
+        'user' => [
+            'id' => 12345,
+            'is_bot' => false,
+            'first_name' => 'Mario',
+        ],
+        'user_chat_id' => 12345,
+        'date' => 1668633998,
+        'can_reply' => true,
+        'rights' => [
+            'can_reply' => true,
+            'can_delete_sent_messages' => true,
+        ],
+        'is_enabled' => true,
+    ], BusinessConnection::class);
+
+    expect(property_exists($result->rights, 'can_delete_sent_messages'))->toBeTrue()
+        ->and($result->rights->can_delete_sent_messages)->toBeTrue();
 });
