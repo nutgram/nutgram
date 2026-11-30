@@ -55,4 +55,16 @@ class ChatInviteLink extends BaseType
      * Number of pending join requests created using this link
      */
     public ?int $pending_join_request_count = null;
+
+    /**
+     * Optional.
+     * The number of seconds the subscription will be active for before the next payment
+     */
+    public ?int $subscription_period = null;
+
+    /**
+     * Optional.
+     * The amount of Telegram Stars a user must pay initially and after each subsequent subscription period to be a member of the chat using the link
+     */
+    public ?int $subscription_price = null;
 }

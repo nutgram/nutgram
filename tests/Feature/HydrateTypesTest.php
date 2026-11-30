@@ -5,6 +5,7 @@ use SergiX44\Nutgram\Nutgram;
 use SergiX44\Nutgram\Telegram\Properties\ButtonStyle;
 use SergiX44\Nutgram\Telegram\Types\Boost\ChatBoostSourcePremium;
 use SergiX44\Nutgram\Telegram\Types\Business\BusinessConnection;
+use SergiX44\Nutgram\Telegram\Types\Chat\ChatInviteLink;
 use SergiX44\Nutgram\Telegram\Types\Message\Message;
 use SergiX44\Nutgram\Telegram\Types\Payment\TonNft;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\RichBlock\RichBlockButtons;
@@ -219,4 +220,27 @@ it('hydrates the can_delete_sent_messages business bot right', function () {
 
     expect(property_exists($result->rights, 'can_delete_sent_messages'))->toBeTrue()
         ->and($result->rights->can_delete_sent_messages)->toBeTrue();
+});
+
+it('hydrates the subscription fields of a chat invite link', function () {
+    $hydrator = Nutgram::fake()->getContainer()->get(Hydrator::class);
+
+    $result = $hydrator->hydrate([
+        'invite_link' => 'https://t.me/+AbCdEfGhIjKlMnOp',
+        'creator' => [
+            'id' => 12345,
+            'is_bot' => true,
+            'first_name' => 'Bot',
+        ],
+        'creates_join_request' => false,
+        'is_primary' => false,
+        'is_revoked' => false,
+        'subscription_period' => 2592000,
+        'subscription_price' => 100,
+    ], ChatInviteLink::class);
+
+    expect(property_exists($result, 'subscription_period'))->toBeTrue()
+        ->and(property_exists($result, 'subscription_price'))->toBeTrue()
+        ->and($result->subscription_period)->toBe(2592000)
+        ->and($result->subscription_price)->toBe(100);
 });
