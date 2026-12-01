@@ -2,6 +2,14 @@
 
 All notable changes to `nutgram` will be documented in this file.
 
+## 4.53.5 - 2026-12-01
+
+### What's Changed
+
+* fix: send sendPoll members_only under the name Bot API expects by @manch1915 in https://github.com/nutgram/nutgram/pull/1038
+
+**Full Changelog**: https://github.com/nutgram/nutgram/compare/4.53.4...4.53.5
+
 ## 4.53.4 - 2026-11-30
 
 ### What's Changed
