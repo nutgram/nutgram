@@ -9,6 +9,7 @@ use SergiX44\Container\Container;
 use SergiX44\Nutgram\Handlers\CollectHandlers;
 use SergiX44\Nutgram\Handlers\Handler;
 use SergiX44\Nutgram\Handlers\Type\Command\Command;
+use SergiX44\Nutgram\Handlers\Type\Command\Ephemeral;
 use SergiX44\Nutgram\Handlers\Type\Command\WithScopes;
 use SergiX44\Nutgram\Handlers\Type\InternalCommand;
 use SergiX44\Nutgram\Telegram\Properties\MessageType;
@@ -50,6 +51,10 @@ trait MessageListeners
 
         if ($callable instanceof WithScopes) {
             $registeringCommand->scope($callable->scopes());
+        }
+
+        if ($callable instanceof Ephemeral) {
+            $registeringCommand->ephemeral($callable->ephemeral());
         }
 
         return $this->{$this->target}[$target->value][MessageType::TEXT->value][$command] = $registeringCommand;
