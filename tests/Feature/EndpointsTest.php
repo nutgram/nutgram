@@ -850,3 +850,22 @@ describe('widgets', function () {
             ->and(new InputSharedWidgetMessageContent('987654321'))->toArray()->toBe(['widget_id' => '987654321']);
     });
 });
+
+it('sends members_only in sendPoll under the Bot API name', function (array $args, bool $expected) {
+    $bot = Nutgram::fake();
+
+    $bot->beforeApiRequest(function (Nutgram $bot, array $request) use ($expected) {
+        $data = array_column($request['multipart'], 'contents', 'name');
+
+        expect($data)
+            ->toHaveKey('members_only')
+            ->not->toHaveKey('member_only')
+            ->and($data['members_only'])->toBe($expected);
+    });
+
+    $bot->sendPoll(...['question' => 'pick one', 'options' => ['yes', 'no'], 'chat_id' => 123, ...$args]);
+})->with([
+    'members_only' => [['members_only' => true], true],
+    'deprecated member_only' => [['member_only' => true], true],
+    'members_only wins over member_only' => [['members_only' => false, 'member_only' => true], false],
+]);
