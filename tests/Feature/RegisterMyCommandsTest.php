@@ -13,6 +13,7 @@ use SergiX44\Nutgram\Telegram\Types\Command\BotCommandScopeDefault;
 use SergiX44\Nutgram\Telegram\Types\Internal\RegisteredCommand;
 use SergiX44\Nutgram\Tests\Fixtures\Commands\HelpStringDescriptionCommand;
 use SergiX44\Nutgram\Tests\Fixtures\Commands\HelpStringDescriptionWithScopesCommand;
+use SergiX44\Nutgram\Tests\Fixtures\Commands\ManageEphemeralCommand;
 
 test('onCommand without description', function () {
     $bot = Nutgram::fake();
@@ -541,7 +542,7 @@ test('register commands with languages', function () {
     );
 });
 
-test('register ephimeral commands', function () {
+test('register ephemeral commands', function () {
     $bot = Nutgram::fake();
 
     $history = [];
@@ -549,6 +550,8 @@ test('register ephimeral commands', function () {
     $bot->onCommand('start', function (Nutgram $bot) {
         $bot->sendMessage('Start command!');
     })->description('Start command');
+
+    $bot->onCommand('manage', ManageEphemeralCommand::class);
 
     $bot->onCommand('admin', function (Nutgram $bot) {
         $bot->sendMessage('Admin command!');
@@ -574,7 +577,7 @@ test('register ephimeral commands', function () {
 
     expect($history)->sequence(
         fn ($x) => $x
-            ->commands->toBe('[{"command":"start","description":"Start command"},{"command":"admin","description":"Admin command","is_ephemeral":true},{"command":"ban","description":"ban command","is_ephemeral":true},{"command":"mute","description":"mute command","is_ephemeral":true}]')
+            ->commands->toBe('[{"command":"start","description":"Start command"},{"command":"manage","description":"manage command","is_ephemeral":true},{"command":"admin","description":"Admin command","is_ephemeral":true},{"command":"ban","description":"ban command","is_ephemeral":true},{"command":"mute","description":"mute command","is_ephemeral":true}]')
             ->scope->toBe('{"type":"default"}'),
     );
 });
