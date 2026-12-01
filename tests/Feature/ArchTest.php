@@ -16,6 +16,31 @@ use SergiX44\Nutgram\Telegram\Types\Story\StoryAreaType;
 use SergiX44\Nutgram\Testing\TypeFaker;
 use SergiX44\Nutgram\Tests\TelegramTypeContext;
 
+function getTelegramEndpoints(): array
+{
+    $directory = __DIR__.'/../../src/Telegram/Endpoints/';
+    $iterator = new RecursiveIteratorIterator(
+        new RecursiveDirectoryIterator($directory, FilesystemIterator::SKIP_DOTS)
+    );
+
+    $methods = [];
+    foreach ($iterator as $file) {
+        if ($file->isFile() && $file->getExtension() === 'php') {
+            $classPath = realpath($file->getPathname());
+            $classPath = str_replace(
+                search: [realpath(__DIR__.'/../../src/'), '/', '.php'],
+                replace: ['SergiX44\Nutgram', '\\', ''],
+                subject: $classPath
+            );
+
+            /** @var class-string<object> $classPath */
+            $methods = array_merge($methods, new ReflectionClass($classPath)->getMethods());
+        }
+    }
+
+    return $methods;
+}
+
 arch('check that the code is using strict types')
     ->expect('SergiX44\Nutgram')
     ->toUseStrictTypes();
@@ -31,8 +56,11 @@ arch('check that Type Resolvers extends ConcreteResolver')
     ->toExtend(ConcreteResolver::class);
 
 it('ensures all Telegram types have their properties in sync', function () {
-    $docTypes = json_decode(file_get_contents('https://raw.githubusercontent.com/Lukasss93/telegram-bot-api-scraper/refs/heads/master/build/objects.json'),
-        true);
+    $docTypes = json_decode(
+        json: file_get_contents('https://raw.githubusercontent.com/Lukasss93/telegram-bot-api-scraper/refs/heads/master/build/objects.json'),
+        associative: true,
+        flags: JSON_THROW_ON_ERROR,
+    );
 
     $types = getTelegramTypes([TelegramTypeContext::NonAbstract, TelegramTypeContext::NonInterface]);
 
@@ -54,6 +82,38 @@ it('ensures all Telegram types have their properties in sync', function () {
                 $type->getProperty($docProperty['name']);
             } catch (ReflectionException) {
                 $errors[] = "Property {$docProperty['name']} not found in type {$docType['name']}";
+            }
+        }
+    }
+
+    expect($errors)->toBe([]);
+});
+
+it('ensures all Telegram endpoints have their parameters in sync', function () {
+    $docEndpoints = json_decode(
+        json: file_get_contents('https://raw.githubusercontent.com/Lukasss93/telegram-bot-api-scraper/refs/heads/master/build/methods.json'),
+        associative: true,
+        flags: JSON_THROW_ON_ERROR,
+    );
+
+    $endpoints = getTelegramEndpoints();
+
+    $errors = [];
+    foreach ($docEndpoints as $docEndpoint) {
+        $endpoint = array_find($endpoints, fn ($endpoint) => $endpoint->getName() === $docEndpoint['name']);
+
+        if ($endpoint === null) {
+            $errors[] = "Endpoint {$docEndpoint['name']} not found";
+            continue;
+        }
+        $parameters = $endpoint->getParameters();
+
+        foreach ($docEndpoint['parameters'] as $docParameter) {
+            $parameter = array_find($parameters, fn ($parameter) => $parameter->getName() === $docParameter['name']);
+
+            if ($parameter === null) {
+                $errors[] = "Parameter {$docParameter['name']} not found in endpoint {$docEndpoint['name']}";
+                continue;
             }
         }
     }
