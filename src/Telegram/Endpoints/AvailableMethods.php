@@ -1731,7 +1731,7 @@ trait AvailableMethods
      * @param MessageEntity[]|null $description_entities A JSON-serialized list of special entities that appear in the poll description, which can be specified instead of description_parse_mode
      * @param InputPollMedia|null $media Media added to the poll description
      * @param InputPollMedia|null $explanation_media Media added to the quiz explanation
-     * @param bool|null $member_only Pass True, if voting is limited to users who have been members of the chat where the poll is being sent for more than 24 hours; for channel chats only
+     * @param bool|null $members_only Pass True, if voting is limited to users who have been members of the chat where the poll is being sent for more than 24 hours; for channel chats only
      * @param string[]|null $country_codes A JSON-serialized list of 0-12 two-letter {@see https://en.wikipedia.org/wiki/ISO_3166-1_alpha-2 ISO 3166-1 alpha-2} country codes indicating the countries from which users can vote in the poll; for channel chats only. If omitted or empty, then users from any country can participate in the poll.
      */
     public function sendPoll(
@@ -1769,7 +1769,7 @@ trait AvailableMethods
         ?array $description_entities = null,
         ?InputPollMedia $media = null,
         ?InputPollMedia $explanation_media = null,
-        ?bool $member_only = null,
+        ?bool $members_only = null,
         ?array $country_codes = null,
     ): ?Message {
         $parameters = compact(
@@ -1807,7 +1807,7 @@ trait AvailableMethods
             'description_entities',
             'media',
             'explanation_media',
-            'member_only',
+            'members_only',
             'country_codes',
         );
         $parameters['chat_id'] ??= $this->chatId();
