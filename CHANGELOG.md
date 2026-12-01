@@ -2,6 +2,14 @@
 
 All notable changes to `nutgram` will be documented in this file.
 
+## 5.0.1 - 2026-12-01
+
+### What's Changed
+
+* fix: add missing Ephemeral command interface by @Lukasss93 in https://github.com/nutgram/nutgram/pull/1039
+
+**Full Changelog**: https://github.com/nutgram/nutgram/compare/5.0.0...5.0.1
+
 ## 5.0.0 - 2026-12-01
 
 ### What's Changed
