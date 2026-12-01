@@ -2,6 +2,47 @@
 
 All notable changes to `nutgram` will be documented in this file.
 
+## 5.0.0 - 2026-12-01
+
+### What's Changed
+
+* [5.x] Remove the ability to extends the internal Command class by @Lukasss93 in https://github.com/nutgram/nutgram/pull/782
+* [5.x] Add declare(strict_types=1) by @Lukasss93 in https://github.com/nutgram/nutgram/pull/810
+* [5.x] Refactor InputFile and OutgoingResource by @Lukasss93 in https://github.com/nutgram/nutgram/pull/814
+* [5.x] Add support to ChatFullInfo type by @Lukasss93 in https://github.com/nutgram/nutgram/pull/824
+* [5.x] Add support for ApiException instance by @Lukasss93 in https://github.com/nutgram/nutgram/pull/825
+* [5.x] Psalm Level 6 by @Lukasss93 in https://github.com/nutgram/nutgram/pull/826
+* [5.x] Add ability to declare a description to an handler by @Lukasss93 in https://github.com/nutgram/nutgram/pull/829
+* [5.x] Psalm Level 5 by @Lukasss93 in https://github.com/nutgram/nutgram/pull/836
+* [5.x] Psalm Level 4 by @Lukasss93 in https://github.com/nutgram/nutgram/pull/838
+* [5.x] Add ClockInterface support by @Lukasss93 in https://github.com/nutgram/nutgram/pull/857
+* [5.x] Update PHP to 8.4 + Remove make method from Telegram Types by @Lukasss93 in https://github.com/nutgram/nutgram/pull/865
+* [5.x] Remove deprecated fields by @Lukasss93 in https://github.com/nutgram/nutgram/pull/866
+* [5.x] Refactor resolvers by @Lukasss93 in https://github.com/nutgram/nutgram/pull/870
+* [5.x] Move jsonSerialize method to BaseType by @Lukasss93 in https://github.com/nutgram/nutgram/pull/877
+* [5.x] Include endpoint parameter in afterApiRequest callback by @Lukasss93 in https://github.com/nutgram/nutgram/pull/890
+* [5.x] Make command description mandatory and add support to scopes by @Lukasss93 in https://github.com/nutgram/nutgram/pull/926
+* [5.x] Remove clock from configuration by @Lukasss93 in https://github.com/nutgram/nutgram/pull/927
+* [5.x] Refactor container usages by @Lukasss93 in https://github.com/nutgram/nutgram/pull/930
+* [5.x] Add BackedEnum support for pattern parameters by @Lukasss93 in https://github.com/nutgram/nutgram/pull/953
+* [5.x] Refactor Webhook constructor by @Lukasss93 in https://github.com/nutgram/nutgram/pull/958
+* [5.x] Server-side conversations: infer chat_id via $this->chatId() by @Lukasss93 in https://github.com/nutgram/nutgram/pull/954
+* [5.x] Update composer dependencies + use opis/closure by @Lukasss93 in https://github.com/nutgram/nutgram/pull/962
+* [5.x] Add MaybeInaccessibleMessage support for Telegram message types by @Lukasss93 in https://github.com/nutgram/nutgram/pull/968
+* [5.x] Replace `FormDataParser` with `RequestData`/`ResponseData` objects by @Lukasss93 in https://github.com/nutgram/nutgram/pull/987
+* [5.x]  Remove `$botId` from `Configuration` class by @Lukasss93 in https://github.com/nutgram/nutgram/pull/988
+* [5.x] Unify progress handling by @Lukasss93 in https://github.com/nutgram/nutgram/pull/989
+* [5.x]  Add pluggable `Trigger` interface to control when the `withProgress` callback is invoked by @Lukasss93 in https://github.com/nutgram/nutgram/pull/1004
+* [5.x] Handlers refactor by @Lukasss93 in https://github.com/nutgram/nutgram/pull/1024
+* [5.x] Convert Abstract Types to Interfaces by @Lukasss93 in https://github.com/nutgram/nutgram/pull/1023
+* [5.x] Refactor multipart upload to use keyed uploadables by @sergix44 in https://github.com/nutgram/nutgram/pull/1025
+* [5.x] Add Phpstan + Code refactoring by @Lukasss93 in https://github.com/nutgram/nutgram/pull/972
+* [5.x] Return `RegisteredCommand` from `registerMyCommands` method by @Lukasss93 in https://github.com/nutgram/nutgram/pull/1029
+* [5.x] Allow `assertRaw` callbacks without return by @Lukasss93 in https://github.com/nutgram/nutgram/pull/1030
+* Nutgram 5.0 by @Lukasss93 in https://github.com/nutgram/nutgram/pull/796
+
+**Full Changelog**: https://github.com/nutgram/nutgram/compare/4.53.5...5.0.0
+
 ## 4.53.5 - 2026-12-01
 
 ### What's Changed
