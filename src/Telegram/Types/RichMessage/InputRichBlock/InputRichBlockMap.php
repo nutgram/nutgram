@@ -32,19 +32,19 @@ class InputRichBlockMap extends BaseType implements InputRichBlock
     public Location $location;
 
     /**
-     * Map zoom level; 0-24
+     * Optional. Map zoom level; 0-24
      */
-    public int $zoom;
+    public ?int $zoom = null;
 
     /**
-     * Map width; 0-10000
+     * Optional. Map width; 0-10000
      */
-    public int $width;
+    public ?int $width = null;
 
     /**
-     * Map height; 0-10000
+     * Optional. Map height; 0-10000
      */
-    public int $height;
+    public ?int $height = null;
 
     /**
      * Optional. Caption of the block
@@ -53,9 +53,9 @@ class InputRichBlockMap extends BaseType implements InputRichBlock
 
     public function __construct(
         Location $location,
-        int $zoom,
-        int $width,
-        int $height,
+        ?int $zoom = null,
+        ?int $width = null,
+        ?int $height = null,
         ?RichBlockCaption $caption = null
     ) {
         parent::__construct();
