@@ -2,6 +2,15 @@
 
 All notable changes to `nutgram` will be documented in this file.
 
+## 5.0.2 - 2026-12-02
+
+### What's Changed
+
+* fix: make InputRichBlockMap zoom, width and height optional by @manch1915 in https://github.com/nutgram/nutgram/pull/1040
+* fix: make optional endpoint parameters nullable in by @Lukasss93 in https://github.com/nutgram/nutgram/commit/5f058a61a5e14bd3e055bfff7d62c1f855d51da6
+
+**Full Changelog**: https://github.com/nutgram/nutgram/compare/5.0.1...5.0.2
+
 ## 5.0.1 - 2026-12-01
 
 ### What's Changed
