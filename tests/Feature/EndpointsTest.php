@@ -24,10 +24,12 @@ use SergiX44\Nutgram\Telegram\Types\Input\InputSharedWidgetMessageContent;
 use SergiX44\Nutgram\Telegram\Types\Input\InputSticker;
 use SergiX44\Nutgram\Telegram\Types\Input\InputWidgetMessageContent;
 use SergiX44\Nutgram\Telegram\Types\Internal\InputFile;
+use SergiX44\Nutgram\Telegram\Types\Location\Location;
 use SergiX44\Nutgram\Telegram\Types\Poll\InputPollOption;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\InputRichBlock\InputRichBlockCollage;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\InputRichBlock\InputRichBlockList;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\InputRichBlock\InputRichBlockListItem;
+use SergiX44\Nutgram\Telegram\Types\RichMessage\InputRichBlock\InputRichBlockMap;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\InputRichBlock\InputRichBlockPhoto;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\InputRichBlock\InputRichBlockVideo;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\InputRichMessage;
@@ -678,6 +680,24 @@ it('sends a rich message as multipart when there is nothing to upload', function
     $bot->sendRichMessage(
         rich_message: new InputRichMessage(blocks: [
             new InputRichBlockPhoto(new InputMediaPhoto(media: 'file_id')),
+        ]),
+        chat_id: 123,
+    );
+});
+
+it('sends a rich message map block without the optional fields', function () {
+    $bot = Nutgram::fake();
+
+    $bot->beforeApiRequest(function (Nutgram $bot, array $request) {
+        $data = array_column($request['multipart'], 'contents', 'name');
+
+        expect(json_decode($data['rich_message'], true, flags: JSON_THROW_ON_ERROR))
+            ->toBe(['blocks' => [['type' => 'map', 'location' => ['longitude' => 1.5, 'latitude' => 2.5]]]]);
+    });
+
+    $bot->sendRichMessage(
+        rich_message: new InputRichMessage(blocks: [
+            new InputRichBlockMap(new Location(longitude: 1.5, latitude: 2.5)),
         ]),
         chat_id: 123,
     );
