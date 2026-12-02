@@ -90,7 +90,6 @@ it('ensures all Telegram types have their properties in sync', function () {
                 if (!$docProperty['required'] && !$propertyType->allowsNull()) {
                     $errors[] = "Property {$docProperty['name']} in type {$docType['name']} is not nullable but the documentation says it is";
                 }
-
             } catch (ReflectionException) {
                 $errors[] = "Property {$docProperty['name']} not found in type {$docType['name']}";
             }
