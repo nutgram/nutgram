@@ -1923,7 +1923,7 @@ trait AvailableMethods
      */
     public function sendMessageDraft(
         int $draft_id,
-        string $text = '',
+        ?string $text = null,
         ?int $chat_id = null,
         ?int $message_thread_id = null,
         ParseMode|string|null $parse_mode = null,

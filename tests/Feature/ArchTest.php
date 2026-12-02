@@ -126,6 +126,16 @@ it('ensures all Telegram endpoints have their parameters in sync', function () {
                 $errors[] = "Parameter {$docParameter['name']} not found in endpoint {$docEndpoint['name']}";
                 continue;
             }
+
+            $parameterType = $parameter->getType();
+
+            if ($parameterType === null) {
+                continue;
+            }
+
+            if (!$docParameter['required'] && !$parameterType->allowsNull()) {
+                $errors[] = "Parameter {$docParameter['name']} in endpoint {$docEndpoint['name']} is not nullable but the documentation says it is";
+            }
         }
     }
 
