@@ -7,10 +7,14 @@ use SergiX44\Nutgram\Telegram\Types\Boost\ChatBoostSourcePremium;
 use SergiX44\Nutgram\Telegram\Types\Business\BusinessConnection;
 use SergiX44\Nutgram\Telegram\Types\Chat\ChatInviteLink;
 use SergiX44\Nutgram\Telegram\Types\Message\Message;
+use SergiX44\Nutgram\Telegram\Types\Payment\StarTransactions;
 use SergiX44\Nutgram\Telegram\Types\Payment\TonNft;
+use SergiX44\Nutgram\Telegram\Types\Payment\TransactionPartnerChat;
+use SergiX44\Nutgram\Telegram\Types\Payment\TransactionPartnerUser;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\RichBlock\RichBlockButtons;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\RichText\RichTextBold;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\RichText\RichTextTonAddress;
+use SergiX44\Nutgram\Telegram\Types\Sticker\Gift;
 use SergiX44\Nutgram\Telegram\Types\Sticker\OwnedGifts;
 
 it('hydrate rich_message', function ($content) {
@@ -243,4 +247,64 @@ it('hydrates the subscription fields of a chat invite link', function () {
         ->and(property_exists($result, 'subscription_price'))->toBeTrue()
         ->and($result->subscription_period)->toBe(2592000)
         ->and($result->subscription_price)->toBe(100);
+});
+
+it('hydrates the gift of user and chat transaction partners', function () {
+    $hydrator = Nutgram::fake()->getContainer()->get(Hydrator::class);
+
+    $gift = [
+        'id' => '5170145012310081615',
+        'sticker' => [
+            'file_id' => 'CAACAgIAAxUAAWdz',
+            'file_unique_id' => 'AgADVxIAAp1dEUo',
+            'type' => 'custom_emoji',
+            'width' => 512,
+            'height' => 512,
+            'is_animated' => true,
+            'is_video' => false,
+        ],
+        'star_count' => 15,
+    ];
+
+    $result = $hydrator->hydrate(StarTransactions::class, [
+        'transactions' => [
+            [
+                'id' => 'tx1',
+                'amount' => 15,
+                'date' => 1668633998,
+                'receiver' => [
+                    'type' => 'user',
+                    'transaction_type' => 'gift_purchase',
+                    'user' => [
+                        'id' => 12345,
+                        'is_bot' => false,
+                        'first_name' => 'Mario',
+                    ],
+                    'gift' => $gift,
+                ],
+            ],
+            [
+                'id' => 'tx2',
+                'amount' => 15,
+                'date' => 1668633998,
+                'receiver' => [
+                    'type' => 'chat',
+                    'chat' => [
+                        'id' => -100123456,
+                        'type' => 'channel',
+                    ],
+                    'gift' => $gift,
+                ],
+            ],
+        ],
+    ]);
+
+    [$userTransaction, $chatTransaction] = $result->transactions;
+
+    expect($userTransaction->receiver)->toBeInstanceOf(TransactionPartnerUser::class)
+        ->and($userTransaction->receiver->gift)->toBeInstanceOf(Gift::class)
+        ->and($userTransaction->receiver->gift->id)->toBe('5170145012310081615')
+        ->and($chatTransaction->receiver)->toBeInstanceOf(TransactionPartnerChat::class)
+        ->and($chatTransaction->receiver->gift)->toBeInstanceOf(Gift::class)
+        ->and($chatTransaction->receiver->gift->star_count)->toBe(15);
 });
