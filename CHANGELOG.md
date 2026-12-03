@@ -2,6 +2,15 @@
 
 All notable changes to `nutgram` will be documented in this file.
 
+## 5.0.3 - 2026-12-03
+
+### What's Changed
+
+* fix: hydrate TransactionPartnerUser and TransactionPartnerChat gift as Gift by @manch1915 in https://github.com/nutgram/nutgram/pull/1042
+* fix: allow string chat_id for checklist and game endpoints in by @Lukasss93 in https://github.com/nutgram/nutgram/commit/8cec72ed9bd92af7fe5b04d70e88936185a94be0
+
+**Full Changelog**: https://github.com/nutgram/nutgram/compare/5.0.2...5.0.3
+
 ## 5.0.2 - 2026-12-02
 
 ### What's Changed
