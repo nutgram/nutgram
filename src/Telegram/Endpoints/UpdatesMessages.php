@@ -812,8 +812,8 @@ trait UpdatesMessages
      * @param bool|null $exclude_limited_non_upgradable Pass True to exclude gifts that can be purchased a limited number of times and can't be upgraded to unique
      * @param bool|null $exclude_unique Pass True to exclude unique gifts
      * @param bool|null $sort_by_price Pass True to sort results by gift price instead of send date. Sorting is applied before pagination.
-     * @param bool|null $offset Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
-     * @param bool|null $limit The maximum number of gifts to be returned; 1-100. Defaults to 100
+     * @param string|null $offset Offset of the first entry to return as received from the previous request; use empty string to get the first chunk of results
+     * @param int|null $limit The maximum number of gifts to be returned; 1-100. Defaults to 100
      * @param string|null $business_connection_id Unique identifier of the business connection
      * @param bool|null $exclude_from_blockchain Pass True to exclude gifts that were assigned from the TON blockchain and can't be resold or transferred in Telegram
      */
@@ -825,8 +825,8 @@ trait UpdatesMessages
         ?bool $exclude_limited_non_upgradable = null,
         ?bool $exclude_unique = null,
         ?bool $sort_by_price = null,
-        ?bool $offset = null,
-        ?bool $limit = null,
+        ?string $offset = null,
+        ?int $limit = null,
         ?string $business_connection_id = null,
         ?bool $exclude_from_blockchain = null,
     ): ?OwnedGifts {
@@ -844,7 +844,7 @@ trait UpdatesMessages
             'limit',
             'business_connection_id',
             'exclude_from_blockchain',
-        ));
+        ), OwnedGifts::class);
     }
 
     /**
@@ -873,10 +873,10 @@ trait UpdatesMessages
      * @see https://core.telegram.org/bots/api#upgradegift
      * @param string $owned_gift_id Unique identifier of the regular gift that should be upgraded to a unique one
      * @param bool|null $keep_original_details Pass True to keep the original gift text, sender and receiver in the upgraded gift
-     * @param bool|null $star_count The amount of Telegram Stars that will be paid for the upgrade from the business account balance. If gift.prepaid_upgrade_star_count > 0, then pass 0, otherwise, the can_transfer_stars business bot right is required and gift.upgrade_star_count must be passed.
+     * @param int|null $star_count The amount of Telegram Stars that will be paid for the upgrade from the business account balance. If gift.prepaid_upgrade_star_count > 0, then pass 0, otherwise, the can_transfer_stars business bot right is required and gift.upgrade_star_count must be passed.
      * @param string|null $business_connection_id Unique identifier of the business connection
      */
-    public function upgradeGift(string $owned_gift_id, ?bool $keep_original_details = null, ?bool $star_count = null, ?string $business_connection_id = null): ?bool
+    public function upgradeGift(string $owned_gift_id, ?bool $keep_original_details = null, ?int $star_count = null, ?string $business_connection_id = null): ?bool
     {
         $business_connection_id ??= $this->businessConnectionId();
 

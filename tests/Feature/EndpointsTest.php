@@ -34,6 +34,7 @@ use SergiX44\Nutgram\Telegram\Types\RichMessage\InputRichBlock\InputRichBlockPho
 use SergiX44\Nutgram\Telegram\Types\RichMessage\InputRichBlock\InputRichBlockVideo;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\InputRichMessage;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\InputRichMessageMedia;
+use SergiX44\Nutgram\Telegram\Types\Sticker\OwnedGifts;
 use SergiX44\Nutgram\Telegram\Types\SuggestedPost\SuggestedPostParameters;
 use SergiX44\Nutgram\Telegram\Types\SuggestedPost\SuggestedPostPrice;
 use SergiX44\Nutgram\Telegram\Types\User\User;
@@ -905,3 +906,38 @@ it('returns a list of my commands', function ($responseBody) {
     expect($commands)->toBeArray()->toHaveCount(2);
     expect($commands[0]->getBot())->toBeInstanceOf(Nutgram::class);
 })->with('response_my_commands');
+
+it('calls getBusinessAccountGifts with string offset and integer limit', function () {
+    $bot = Nutgram::fake(responses: [
+        new Response(200, body: json_encode([
+            'ok' => true,
+            'result' => ['total_count' => 0, 'gifts' => [], 'next_offset' => 'page-3'],
+        ])),
+    ]);
+
+    $gifts = $bot->getBusinessAccountGifts(offset: 'next-page', limit: 10, business_connection_id: 'biz007');
+
+    expect($gifts)->toBeInstanceOf(OwnedGifts::class)
+        ->and($gifts->next_offset)->toBe('page-3');
+
+    $bot->assertRaw(function (RequestData $request) {
+        expect($request->endpoint())->toBe('getBusinessAccountGifts')
+            ->and($request->get('offset'))->toBe('next-page')
+            ->and($request->get('limit'))->toBe(10);
+
+        return true;
+    });
+});
+
+it('calls upgradeGift with an integer star_count', function () {
+    $bot = Nutgram::fake();
+
+    $bot->upgradeGift(owned_gift_id: 'gift123', star_count: 25, business_connection_id: 'biz007');
+
+    $bot->assertRaw(function (RequestData $request) {
+        expect($request->endpoint())->toBe('upgradeGift')
+            ->and($request->get('star_count'))->toBe(25);
+
+        return true;
+    });
+});
