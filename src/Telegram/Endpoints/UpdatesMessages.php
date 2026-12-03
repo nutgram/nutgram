@@ -208,14 +208,14 @@ trait UpdatesMessages
      * @see https://core.telegram.org/bots/api#editmessagechecklist
      * @param InputChecklist $checklist A JSON-serialized object for the new checklist
      * @param string|null $business_connection_id Unique identifier of the business connection on behalf of which the message will be sent
-     * @param int|null $chat_id Unique identifier for the target chat
+     * @param int|string|null $chat_id Unique identifier for the target chat
      * @param int|null $message_id Unique identifier for the target message
      * @param InlineKeyboardMarkup|null $reply_markup A JSON-serialized object for the new inline keyboard for the message
      */
     public function editMessageChecklist(
         InputChecklist $checklist,
         ?string $business_connection_id = null,
-        ?int $chat_id = null,
+        int|string|null $chat_id = null,
         ?int $message_id = null,
         ?InlineKeyboardMarkup $reply_markup = null,
     ): ?Message {

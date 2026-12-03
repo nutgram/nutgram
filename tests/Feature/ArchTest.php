@@ -90,6 +90,22 @@ it('ensures all Telegram types have their properties in sync', function () {
                 if (!$docProperty['required'] && !$propertyType->allowsNull()) {
                     $errors[] = "Property {$docProperty['name']} in type {$docType['name']} is not nullable but the documentation says it is";
                 }
+
+                if ($propertyType instanceof ReflectionNamedType) {
+                    $propertyTypeName = $propertyType->getName();
+                    $propertyTypeName = explode('\\', $propertyTypeName)[count(explode('\\', $propertyTypeName)) - 1];
+
+                    if ($propertyTypeName === 'array') {
+                        if (!$docProperty['is_array']) {
+                            $errors[] = "Property {$docProperty['name']} in type {$docType['name']} has type array but the documentation says it is not an array";
+                        }
+                        continue;
+                    }
+
+                    if ($propertyTypeName !== $docProperty['type']) {
+                        $errors[] = "Property {$docProperty['name']} in type {$docType['name']} has type {$propertyTypeName} but the documentation says it is {$docProperty['type']}";
+                    }
+                }
             } catch (ReflectionException) {
                 $errors[] = "Property {$docProperty['name']} not found in type {$docType['name']}";
             }
@@ -135,6 +151,24 @@ it('ensures all Telegram endpoints have their parameters in sync', function () {
             if (!$docParameter['required'] && !$parameterType->allowsNull()) {
                 $errors[] = "Parameter {$docParameter['name']} in endpoint {$docEndpoint['name']} is not nullable but the documentation says it is";
             }
+
+            if ($parameterType instanceof ReflectionNamedType) {
+                $parameterTypeName = $parameterType->getName();
+                $parameterTypeName = explode('\\', $parameterTypeName)[count(explode('\\', $parameterTypeName)) - 1];
+
+                if ($parameterTypeName === 'array') {
+                    if (!$docParameter['is_array']) {
+                        $errors[] = "Parameter {$docParameter['name']} in endpoint {$docEndpoint['name']} has type array but the documentation says it is not an array";
+                    }
+                    continue;
+                }
+
+                if ($parameterTypeName !== $docParameter['type']) {
+                    $errors[] = "Parameter {$docParameter['name']} in endpoint {$docEndpoint['name']} has type {$parameterTypeName} but the documentation says it is {$docParameter['type']}";
+                }
+            }
+
+            $s = 0;
         }
     }
 

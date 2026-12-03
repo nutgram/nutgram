@@ -22,7 +22,7 @@ trait Games
      * On success, the sent {@see https://core.telegram.org/bots/api#message Message} is returned.
      * @see https://core.telegram.org/bots/api#sendgame
      * @param string $game_short_name Short name of the game, serves as the unique identifier for the game. Set up your games via {@see https://t.me/botfather @BotFather}.
-     * @param int|null $chat_id Unique identifier for the target chat
+     * @param int|string|null $chat_id Unique identifier for the target chat
      * @param int|null $message_thread_id Unique identifier for the target message thread (topic) of a forum; for forum supergroups and private chats of bots with forum topic mode enabled only
      * @param bool|null $disable_notification Sends the message {@see https://telegram.org/blog/channels-2-0#silent-messages silently}. Users will receive a notification with no sound.
      * @param bool|null $protect_content Protects the contents of the sent message from forwarding and saving
@@ -36,7 +36,7 @@ trait Games
      */
     public function sendGame(
         string $game_short_name,
-        ?int $chat_id = null,
+        int|string|null $chat_id = null,
         ?int $message_thread_id = null,
         ?bool $disable_notification = null,
         ?bool $protect_content = null,

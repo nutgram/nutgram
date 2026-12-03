@@ -1822,7 +1822,7 @@ trait AvailableMethods
      * @see https://core.telegram.org/bots/api#sendchecklist
      * @param InputChecklist $checklist A JSON-serialized object for the checklist to send
      * @param string|null $business_connection_id Unique identifier of the business connection on behalf of which the message will be sent
-     * @param int|null $chat_id Unique identifier for the target chat
+     * @param int|string|null $chat_id Unique identifier for the target chat
      * @param bool|null $disable_notification Sends the message silently. Users will receive a notification with no sound.
      * @param bool|null $protect_content Protects the contents of the sent message from forwarding and saving
      * @param string|null $message_effect_id Unique identifier of the message effect to be added to the message
@@ -1832,7 +1832,7 @@ trait AvailableMethods
     public function sendChecklist(
         InputChecklist $checklist,
         ?string $business_connection_id = null,
-        ?int $chat_id = null,
+        int|string|null $chat_id = null,
         ?bool $disable_notification = null,
         ?bool $protect_content = null,
         ?string $message_effect_id = null,
