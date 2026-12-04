@@ -291,7 +291,6 @@ abstract class ResolveHandlers extends CollectHandlers
                 ...$currentRateLimiters,
                 ...($group->getRateLimit() !== null ? [$group->getRateLimit()->setKey($group->getHash())] : []),
             ];
-            $this->groupHandlers = [];
             ($group->groupCallable)($this);
 
             // apply the middleware stack to the current registered group handlers
@@ -319,6 +318,7 @@ abstract class ResolveHandlers extends CollectHandlers
             );
 
             $this->handlers = array_merge_recursive($this->handlers, $this->groupHandlers);
+            $this->groupHandlers = [];
 
             if (!empty($this->groups)) {
                 $groups = $this->groups;
