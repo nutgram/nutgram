@@ -664,10 +664,10 @@ trait UpdatesMessages
      * Changes the first and last name of a managed business account. Requires the can_change_name business bot right. Returns True on success.
      * @see https://core.telegram.org/bots/api#setbusinessaccountname
      * @param string $first_name The new value of the first name for the business account; 1-64 characters
-     * @param string $last_name The new value of the last name for the business account; 0-64 characters
+     * @param string|null $last_name The new value of the last name for the business account; 0-64 characters
      * @param string|null $business_connection_id Unique identifier of the business connection
      */
-    public function setBusinessAccountName(string $first_name, string $last_name, ?string $business_connection_id = null): ?bool
+    public function setBusinessAccountName(string $first_name, ?string $last_name = null, ?string $business_connection_id = null): ?bool
     {
         $business_connection_id ??= $this->businessConnectionId();
 
