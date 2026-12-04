@@ -2,6 +2,15 @@
 
 All notable changes to `nutgram` will be documented in this file.
 
+## 5.0.4 - 2026-12-04
+
+### What's Changed
+
+* fix: correct getBusinessAccountGifts and upgradeGift parameter types and map OwnedGifts by @manch1915 in https://github.com/nutgram/nutgram/pull/1043
+* fix: make setBusinessAccountName last_name optional by @Lukasss93 in https://github.com/nutgram/nutgram/commit/5e5bbada3802e8720237cb12dfd134e602da20a8
+
+**Full Changelog**: https://github.com/nutgram/nutgram/compare/5.0.3...5.0.4
+
 ## 5.0.3 - 2026-12-03
 
 ### What's Changed
