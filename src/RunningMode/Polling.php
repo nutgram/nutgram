@@ -25,17 +25,11 @@ class Polling implements RunningMode
     {
         $this->listenForSignals();
 
-        $config = $bot->getConfig();
         $offset = 1;
 
         print("Listening...\n");
         while (self::$FOREVER) {
-            $updates = $bot->getUpdates(
-                offset: $offset,
-                limit: $config->pollingLimit,
-                timeout: $config->pollingTimeout,
-                allowed_updates: $config->pollingAllowedUpdates
-            );
+            $updates = $this->waitForUpdates($bot, $offset, $bot->getConfig()->pollingLimit);
 
             if ($offset === 1) {
                 /** @var Update|false $last */
@@ -69,6 +63,36 @@ class Polling implements RunningMode
             pcntl_signal(SIGINT, $killMe);
             pcntl_signal(SIGQUIT, $killMe);
             pcntl_signal(SIGTERM, $exitGracefully);
+        }
+    }
+
+    /**
+     * Telegram holds the request open for up to pollingTimeout seconds, and PHP runs
+     * signal handlers only once it returns: while waiting, SIGINT terminates right away.
+     *
+     * @return Update[]|null
+     */
+    protected function waitForUpdates(Nutgram $bot, int $offset, int $limit): ?array
+    {
+        $config = $bot->getConfig();
+        $pcntl = extension_loaded('pcntl');
+
+        if ($pcntl) {
+            $interruptHandler = pcntl_signal_get_handler(SIGINT);
+            pcntl_signal(SIGINT, SIG_DFL);
+        }
+
+        try {
+            return $bot->getUpdates(
+                offset: $offset,
+                limit: $limit,
+                timeout: $config->pollingTimeout,
+                allowed_updates: $config->pollingAllowedUpdates
+            );
+        } finally {
+            if ($pcntl) {
+                pcntl_signal(SIGINT, $interruptHandler);
+            }
         }
     }
 

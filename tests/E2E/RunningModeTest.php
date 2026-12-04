@@ -168,6 +168,38 @@ it('works with polling mode with exception', function ($update) {
         ->and(stream_get_contents(Polling::$STDERR))->toContain('stop!');
 })->with('message');
 
+it('lets SIGINT terminate right away only while waiting for updates', function ($update) {
+    $update->update_id = 100;
+
+    $bot = Nutgram::fake()
+        ->willReceive([$update])
+        ->willReceive([$update]);
+
+    $whileWaiting = [];
+    $bot->beforeApiRequest(function (Nutgram $bot, array $request, string $endpoint) use (&$whileWaiting) {
+        if ($endpoint === 'getUpdates') {
+            $whileWaiting[] = pcntl_signal_get_handler(SIGINT);
+        }
+
+        return $request;
+    });
+
+    Polling::$FOREVER = true;
+    $bot->setRunningMode(Polling::class);
+
+    $whileProcessing = null;
+    $bot->onMessage(function () use (&$whileProcessing) {
+        Polling::$FOREVER = false;
+        $whileProcessing = pcntl_signal_get_handler(SIGINT);
+    });
+
+    $bot->run();
+
+    expect($whileWaiting)->toBe([SIG_DFL, SIG_DFL])
+        ->and($whileProcessing)->toBeInstanceOf(Closure::class)
+        ->and(pcntl_signal_get_handler(SIGINT))->toBe($whileProcessing);
+})->with('message')->skip(fn () => !extension_loaded('pcntl'), 'requires the pcntl extension');
+
 function respondingRunningMode(mixed $update): Fake&RespondsToWebhook
 {
     return new class($update) extends Fake implements RespondsToWebhook {
