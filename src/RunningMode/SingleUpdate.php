@@ -11,14 +11,8 @@ class SingleUpdate extends Polling
     public function processUpdates(Nutgram $bot): void
     {
         $this->listenForSignals();
-        $config = $bot->getConfig();
 
-        $updates = $bot->getUpdates(
-            offset: -1,
-            limit: 1,
-            timeout: $config->pollingTimeout,
-            allowed_updates: $config->pollingAllowedUpdates
-        );
+        $updates = $this->waitForUpdates($bot, -1, 1);
 
         $this->fire($bot, $updates);
 
@@ -26,11 +20,6 @@ class SingleUpdate extends Polling
             return;
         }
 
-        $bot->getUpdates(
-            offset: end($updates)?->update_id + 1,
-            limit: 1,
-            timeout: $config->pollingTimeout,
-            allowed_updates: $config->pollingAllowedUpdates
-        );
+        $this->waitForUpdates($bot, end($updates)?->update_id + 1, 1);
     }
 }
