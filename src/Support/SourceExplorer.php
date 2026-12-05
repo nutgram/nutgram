@@ -99,7 +99,7 @@ class SourceExplorer
      */
     public function subclassOf(string $parent): static
     {
-        return $this->modifier(fn (ReflectionClass $class) => $class->isSubclassOf($parent));
+        return $this->modifier(fn (ReflectionClass $class): bool => $class->isSubclassOf($parent));
     }
 
     /**
