@@ -185,8 +185,11 @@ it('checks that abstract Telegram Input Types have a ConcreteResolver attribute'
 
         $diff = array_diff($childs, $attribute->getConcretes());
 
-        expect($diff)->toBeEmpty(sprintf('%s do not resolve the following classes: %s', $type->getName(),
-            implode(', ', $diff)));
+        expect($diff)->toBeEmpty(sprintf(
+            '%s do not resolve the following classes: %s',
+            $type->getName(),
+            implode(', ', $diff)
+        ));
     }
 });
 

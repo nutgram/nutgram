@@ -98,14 +98,16 @@ it('throws when negating a non-modifier method', function () {
 })->throws(BadMethodCallException::class);
 
 it('filters with a custom callback', function () {
-    expect(new SourceExplorer('Telegram/Types')->where(fn (ReflectionClass $class
+    expect(new SourceExplorer('Telegram/Types')->where(fn (
+        ReflectionClass $class
     ) => str_starts_with($class->getShortName(), 'Chat'))->get())
         ->not->toBeEmpty()
         ->each(fn ($class) => $class->getShortName()->toStartWith('Chat'));
 });
 
 it('negates a custom callback', function () {
-    expect(new SourceExplorer('Telegram/Types')->not->where(fn (ReflectionClass $class
+    expect(new SourceExplorer('Telegram/Types')->not->where(fn (
+        ReflectionClass $class
     ) => $class->isInterface())->get())
         ->toHaveCount(count(new SourceExplorer('Telegram/Types')->not->interface()->get()));
 });
@@ -124,7 +126,8 @@ it('combines custom callbacks with other modifiers', function () {
 it('keeps only classes declaring their own constructor', function () {
     expect(new SourceExplorer('Telegram/Types')->withConstructor()->get())
         ->not->toBeEmpty()
-        ->each(fn ($class
+        ->each(fn (
+            $class
         ) => expect($class->value->getConstructor()?->getDeclaringClass()->getName())->toBe($class->value->getName()));
 });
 

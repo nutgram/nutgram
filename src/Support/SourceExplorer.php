@@ -38,8 +38,10 @@ class SourceExplorer
      * @var HigherOrderProxy<SourceExplorer>
      */
     public HigherOrderProxy $not {
-        get => new HigherOrderProxy(fn (string $method, array $arguments): static => $this->negate($method,
-            $arguments));
+        get => new HigherOrderProxy(fn (string $method, array $arguments): static => $this->negate(
+            $method,
+            $arguments
+        ));
     }
 
     /**
@@ -87,7 +89,8 @@ class SourceExplorer
     public function withConstructor(): static
     {
         return $this->modifier(
-            fn (ReflectionClass $class
+            fn (
+                ReflectionClass $class
             ): bool => $class->getConstructor()?->getDeclaringClass()->getName() === $class->getName()
         );
     }
