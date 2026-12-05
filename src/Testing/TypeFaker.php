@@ -245,7 +245,7 @@ class TypeFaker
         }
 
         try {
-            $resolvedType = $unionResolver->resolveValue(
+            $resolvedType = $unionResolver->resolve(
                 propertyName: $property->name,
                 propertyTypes: array_filter($propertyTypes, fn (
                     \ReflectionNamedType|\ReflectionIntersectionType $type

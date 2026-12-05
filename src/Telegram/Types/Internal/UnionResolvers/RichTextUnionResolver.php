@@ -13,7 +13,7 @@ use SergiX44\Nutgram\Telegram\Types\RichMessage\RichText\RichText;
 #[Attribute(Attribute::TARGET_PROPERTY)]
 class RichTextUnionResolver extends UnionResolver
 {
-    public function resolveValue(string $propertyName, array $propertyTypes, mixed $value, array $data): ReflectionType
+    public function resolve(string $propertyName, array $propertyTypes, mixed $value, array $data): ReflectionType
     {
         $valueType = match (true) {
             is_string($value) => 'string',
