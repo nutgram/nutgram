@@ -2,6 +2,17 @@
 
 All notable changes to `nutgram` will be documented in this file.
 
+## 5.0.5 - 2026-12-05
+
+### What's Changed
+
+* fix: let ctrl-c stop polling without waiting for getUpdates by @sergix44 in https://github.com/nutgram/nutgram/pull/1044
+* Resolve live_photo paid media to PaidMediaLivePhoto by @manch1915 in https://github.com/nutgram/nutgram/pull/1045
+* Fix/rich text single object by @sergix44 in https://github.com/nutgram/nutgram/pull/1046
+* Refactor arch tests by @Lukasss93 in https://github.com/nutgram/nutgram/pull/1048
+
+**Full Changelog**: https://github.com/nutgram/nutgram/compare/5.0.4...5.0.5
+
 ## 5.0.4 - 2026-12-04
 
 ### What's Changed
