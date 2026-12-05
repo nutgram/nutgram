@@ -1,6 +1,7 @@
 <?php
 
 use SergiX44\Nutgram\Support\SourceExplorer;
+use SergiX44\Nutgram\Telegram\Types\Internal\BaseType;
 use SergiX44\Nutgram\Telegram\Types\Message\Message;
 
 it('explores a subdirectory and returns reflection classes', function () {
@@ -134,4 +135,31 @@ it('negates withConstructor', function () {
     expect(new SourceExplorer('Telegram/Types')->not->withConstructor()->get())
         ->not->toBeEmpty()
         ->toHaveCount($all - $with);
+});
+
+it('keeps only subclasses of a parent class', function () {
+    $classes = new SourceExplorer('Telegram/Types')->subclassOf(BaseType::class)->get();
+
+    expect($classes)
+        ->not->toBeEmpty()
+        ->each(fn ($class) => $class->isSubclassOf(BaseType::class)->toBeTrue());
+
+    expect(array_map(fn (ReflectionClass $class) => $class->getName(), $classes))
+        ->not->toContain(BaseType::class);
+});
+
+it('keeps only implementations of an interface', function () {
+    $classes = new SourceExplorer('Telegram/Types')->subclassOf(JsonSerializable::class)->get();
+
+    expect($classes)
+        ->each(fn ($class) => $class->implementsInterface(JsonSerializable::class)->toBeTrue());
+
+    expect(array_map(fn (ReflectionClass $class) => $class->getName(), $classes))
+        ->toContain(Message::class);
+});
+
+it('negates subclassOf', function () {
+    expect(new SourceExplorer('Telegram/Types')->not->subclassOf(BaseType::class)->get())
+        ->not->toBeEmpty()
+        ->each(fn ($class) => $class->isSubclassOf(BaseType::class)->toBeFalse());
 });

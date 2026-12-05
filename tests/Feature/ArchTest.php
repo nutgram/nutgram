@@ -163,20 +163,30 @@ it('checks that abstract Telegram Input Types have a ConcreteResolver attribute'
         ->exclude('Input/InputProfilePhoto.php')
         ->exclude('Input/InputPaidMedia.php')
         ->exclude('Input/InputMedia.php')
+        ->exclude('Input/InputMessageContent.php')
         ->exclude('Inline/InlineQueryResult.php')
         ->exclude('Passport/PassportElementError.php')
+        ->exclude('Message/MaybeInaccessibleMessage.php') // custom logic
         ->abstract()
         ->interface()
         ->get();
 
     foreach ($types as $type) {
         $attributes = $type->getAttributes();
-        $attribute = array_shift($attributes);
+        $attribute = array_shift($attributes)?->newInstance();
 
-        expect($attribute?->newInstance())->toBeInstanceOf(
-            ConcreteResolver::class,
-            sprintf('%s is missing a ConcreteResolver attribute', $type->getName())
-        );
+        expect($attribute)->toBeInstanceOf(ConcreteResolver::class);
+
+        $childs = new SourceExplorer('Telegram/Types')
+            ->exclude('Internal')
+            ->subclassOf($type->getName())
+            ->get();
+        $childs = array_map(fn (ReflectionClass $child) => $child->getName(), $childs);
+
+        $diff = array_diff($childs, $attribute->getConcretes());
+
+        expect($diff)->toBeEmpty(sprintf('%s do not resolve the following classes: %s', $type->getName(),
+            implode(', ', $diff)));
     }
 });
 

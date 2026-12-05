@@ -16,7 +16,7 @@ class SourceExplorer
     protected const string ROOT_NAMESPACE = 'SergiX44\\Nutgram';
 
     /** methods that can be negated through ->not */
-    protected const array MODIFIERS = ['abstract', 'interface', 'withConstructor', 'where'];
+    protected const array MODIFIERS = ['abstract', 'interface', 'withConstructor', 'subclassOf', 'where'];
 
     protected string $root;
     protected string $path;
@@ -90,6 +90,16 @@ class SourceExplorer
             fn (ReflectionClass $class
             ): bool => $class->getConstructor()?->getDeclaringClass()->getName() === $class->getName()
         );
+    }
+
+    /**
+     * Keep classes that extend or implement the given class or interface (the class itself excluded).
+     *
+     * @param class-string $parent
+     */
+    public function subclassOf(string $parent): static
+    {
+        return $this->modifier(fn (ReflectionClass $class) => $class->isSubclassOf($parent));
     }
 
     /**
