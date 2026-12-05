@@ -12,7 +12,11 @@ use SergiX44\Nutgram\Telegram\Types\Payment\TonNft;
 use SergiX44\Nutgram\Telegram\Types\Payment\TransactionPartnerChat;
 use SergiX44\Nutgram\Telegram\Types\Payment\TransactionPartnerUser;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\RichBlock\RichBlockButtons;
+use SergiX44\Nutgram\Telegram\Types\RichMessage\RichBlock\RichBlockFooter;
+use SergiX44\Nutgram\Telegram\Types\RichMessage\RichBlock\RichBlockSectionHeading;
+use SergiX44\Nutgram\Telegram\Types\RichMessage\RichMessage;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\RichText\RichTextBold;
+use SergiX44\Nutgram\Telegram\Types\RichMessage\RichText\RichTextItalic;
 use SergiX44\Nutgram\Telegram\Types\RichMessage\RichText\RichTextTonAddress;
 use SergiX44\Nutgram\Telegram\Types\Sticker\Gift;
 use SergiX44\Nutgram\Telegram\Types\Sticker\OwnedGifts;
@@ -174,6 +178,78 @@ it('hydrates a ton_address rich text with nested rich text', function () {
     expect($address)->toBeInstanceOf(RichTextTonAddress::class)
         ->and($address->text[0])->toBeInstanceOf(RichTextBold::class)
         ->and($address->text[1])->toBe('FpEw');
+});
+
+it('hydrates a paragraph whose text is a single formatted object', function () {
+    $hydrator = Nutgram::fake()->getContainer()->get(Hydrator::class);
+
+    $result = $hydrator->hydrate(RichMessage::class, [
+        'blocks' => [
+            ['type' => 'paragraph', 'text' => ['type' => 'italic', 'text' => 'x']],
+        ],
+    ]);
+
+    $text = $result->blocks[0]->text;
+
+    expect($text)->toBeInstanceOf(RichTextItalic::class)
+        ->and($text->text)->toBe('x');
+});
+
+it('hydrates a single formatted object holding a list', function () {
+    $hydrator = Nutgram::fake()->getContainer()->get(Hydrator::class);
+
+    $result = $hydrator->hydrate(RichMessage::class, [
+        'blocks' => [
+            [
+                'type' => 'paragraph',
+                'text' => ['type' => 'italic', 'text' => ['a ', ['type' => 'bold', 'text' => 'b']]],
+            ],
+        ],
+    ]);
+
+    $text = $result->blocks[0]->text;
+
+    expect($text)->toBeInstanceOf(RichTextItalic::class)
+        ->and($text->text[0])->toBe('a ')
+        ->and($text->text[1])->toBeInstanceOf(RichTextBold::class)
+        ->and($text->text[1]->text)->toBe('b');
+});
+
+it('hydrates formatting nested inside formatting', function () {
+    $hydrator = Nutgram::fake()->getContainer()->get(Hydrator::class);
+
+    $result = $hydrator->hydrate(RichMessage::class, [
+        'blocks' => [
+            [
+                'type' => 'paragraph',
+                'text' => ['a ', ['type' => 'bold', 'text' => ['type' => 'italic', 'text' => 'x']]],
+            ],
+        ],
+    ]);
+
+    $bold = $result->blocks[0]->text[1];
+
+    expect($bold)->toBeInstanceOf(RichTextBold::class)
+        ->and($bold->text)->toBeInstanceOf(RichTextItalic::class)
+        ->and($bold->text->text)->toBe('x');
+});
+
+it('hydrates a footer and a heading whose text is a single formatted object', function () {
+    $hydrator = Nutgram::fake()->getContainer()->get(Hydrator::class);
+
+    $result = $hydrator->hydrate(RichMessage::class, [
+        'blocks' => [
+            ['type' => 'footer', 'text' => ['type' => 'italic', 'text' => 'x']],
+            ['type' => 'heading', 'size' => 1, 'text' => ['type' => 'bold', 'text' => 'y']],
+        ],
+    ]);
+
+    expect($result->blocks[0])->toBeInstanceOf(RichBlockFooter::class)
+        ->and($result->blocks[0]->text)->toBeInstanceOf(RichTextItalic::class)
+        ->and($result->blocks[0]->text->text)->toBe('x')
+        ->and($result->blocks[1])->toBeInstanceOf(RichBlockSectionHeading::class)
+        ->and($result->blocks[1]->text)->toBeInstanceOf(RichTextBold::class)
+        ->and($result->blocks[1]->text->text)->toBe('y');
 });
 
 it('hydrates a ton nft without collection_address', function () {

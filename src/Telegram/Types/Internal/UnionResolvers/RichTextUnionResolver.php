@@ -13,9 +13,14 @@ use SergiX44\Nutgram\Telegram\Types\RichMessage\RichText\RichText;
 #[Attribute(Attribute::TARGET_PROPERTY)]
 class RichTextUnionResolver extends UnionResolver
 {
-    public function resolve(string $propertyName, array $propertyTypes, array $data): ReflectionType
+    public function resolveValue(string $propertyName, array $propertyTypes, mixed $value, array $data): ReflectionType
     {
-        $valueType = $this->getType($propertyName, $data);
+        $valueType = match (true) {
+            is_string($value) => 'string',
+            is_array($value) && array_is_list($value) => 'array',
+            is_array($value), is_object($value) => RichText::class,
+            default => 'null',
+        };
 
         foreach ($propertyTypes as $t) {
             if ($t->getName() === $valueType) {
@@ -24,32 +29,5 @@ class RichTextUnionResolver extends UnionResolver
         }
 
         throw new RuntimeException('Unable to resolve '.$propertyName);
-    }
-
-    protected function getType(string $propertyName, array $data): string
-    {
-        $value = $data[$propertyName] ?? null;
-
-        if (!array_key_exists($propertyName, $data)) {
-            $value = $data;
-        }
-
-        if (is_string($value)) {
-            return 'string';
-        }
-
-        if (is_array($value) && array_is_list($value)) {
-            return 'array';
-        }
-
-        if (is_array($value) && !array_is_list($value)) {
-            return RichText::class;
-        }
-
-        if (is_object($value)) {
-            return RichText::class;
-        }
-
-        return 'null';
     }
 }
