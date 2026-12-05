@@ -12,9 +12,8 @@ use SergiX44\Hydrator\Exception\UnsupportedPropertyTypeException;
 #[Attribute(Attribute::TARGET_PROPERTY)]
 class BaseUnion extends UnionResolver
 {
-    public function resolve(string $propertyName, array $propertyTypes, array $data): ReflectionType
+    public function resolve(string $propertyName, array $propertyTypes, mixed $value, array $data): ReflectionType
     {
-        $value = $data[$propertyName] ?? null;
         $firstScalarType = null;
 
         $varType = $this->getVarType($value);

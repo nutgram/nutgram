@@ -94,7 +94,7 @@ class TypeFaker
                 }
 
                 if ($property->getType() instanceof ReflectionUnionType) {
-                    $typeName = $this->resolveUnionType($property, $userDefined);
+                    $typeName = $this->resolveUnionType($property, $userDefined, $additional);
                 } else {
                     $typeName = getSafeReflectionTypeName($property->getType());
                 }
@@ -226,7 +226,11 @@ class TypeFaker
         throw new RuntimeException('Unable to resolve abstract class '.$class);
     }
 
-    private function resolveUnionType(ReflectionProperty $property, array $userDefined): string
+    /**
+     * @param array<mixed>         $userDefined the property's user-defined value, or [] when none is given
+     * @param array<string, mixed> $additional  the user-defined data of the object the property belongs to
+     */
+    private function resolveUnionType(ReflectionProperty $property, array $userDefined, array $additional): string
     {
         /** @var ReflectionUnionType $propertyType */
         $propertyType = $property->getType();
@@ -246,7 +250,8 @@ class TypeFaker
                 propertyTypes: array_filter($propertyTypes, fn (
                     \ReflectionNamedType|\ReflectionIntersectionType $type
                 ): bool => $type instanceof ReflectionNamedType),
-                data: $userDefined,
+                value: $userDefined,
+                data: $additional,
             );
 
             $resolvedName = getSafeReflectionTypeName($resolvedType);

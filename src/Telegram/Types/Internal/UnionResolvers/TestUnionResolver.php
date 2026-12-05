@@ -16,11 +16,9 @@ class TestUnionResolver extends UnionResolver
     {
     }
 
-    public function resolve(string $propertyName, array $propertyTypes, array $data): ReflectionType
+    public function resolve(string $propertyName, array $propertyTypes, mixed $value, array $data): ReflectionType
     {
         //! This resolver is used ONLY to test telegram types' properties with union types.
-
-        $value = $data[$propertyName] ?? null;
 
         if ($value === null) {
             //$this->type = 'null';
