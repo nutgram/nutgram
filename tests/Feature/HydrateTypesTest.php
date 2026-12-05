@@ -6,7 +6,9 @@ use SergiX44\Nutgram\Telegram\Properties\ButtonStyle;
 use SergiX44\Nutgram\Telegram\Types\Boost\ChatBoostSourcePremium;
 use SergiX44\Nutgram\Telegram\Types\Business\BusinessConnection;
 use SergiX44\Nutgram\Telegram\Types\Chat\ChatInviteLink;
+use SergiX44\Nutgram\Telegram\Types\Media\LivePhoto;
 use SergiX44\Nutgram\Telegram\Types\Message\Message;
+use SergiX44\Nutgram\Telegram\Types\Payment\PaidMediaLivePhoto;
 use SergiX44\Nutgram\Telegram\Types\Payment\StarTransactions;
 use SergiX44\Nutgram\Telegram\Types\Payment\TonNft;
 use SergiX44\Nutgram\Telegram\Types\Payment\TransactionPartnerChat;
@@ -307,4 +309,39 @@ it('hydrates the gift of user and chat transaction partners', function () {
         ->and($chatTransaction->receiver)->toBeInstanceOf(TransactionPartnerChat::class)
         ->and($chatTransaction->receiver->gift)->toBeInstanceOf(Gift::class)
         ->and($chatTransaction->receiver->gift->star_count)->toBe(15);
+});
+
+it('hydrates paid media live photo', function () {
+    $hydrator = Nutgram::fake()->getContainer()->get(Hydrator::class);
+
+    /** @var Message $result */
+    $result = $hydrator->hydrate(Message::class, [
+        'message_id' => 1234,
+        'date' => 1784483903,
+        'chat' => [
+            'id' => 12345678,
+            'type' => 'private',
+        ],
+        'paid_media' => [
+            'star_count' => 10,
+            'paid_media' => [
+                [
+                    'type' => 'live_photo',
+                    'live_photo' => [
+                        'file_id' => 'live_123',
+                        'file_unique_id' => 'u_live_123',
+                        'width' => 100,
+                        'height' => 100,
+                        'duration' => 3,
+                    ],
+                ],
+            ],
+        ],
+    ]);
+
+    $paidMedia = $result->paid_media->paid_media[0];
+
+    expect($paidMedia)->toBeInstanceOf(PaidMediaLivePhoto::class)
+        ->and($paidMedia->live_photo)->toBeInstanceOf(LivePhoto::class)
+        ->and($paidMedia->live_photo->file_id)->toBe('live_123');
 });
