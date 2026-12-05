@@ -3,13 +3,19 @@
 use SergiX44\Hydrator\Annotation\ConcreteResolver;
 use SergiX44\Hydrator\Annotation\OverrideConstructor;
 use SergiX44\Nutgram\Nutgram;
+use SergiX44\Nutgram\Support\HigherOrderProxy;
 use SergiX44\Nutgram\Support\SourceExplorer;
 use SergiX44\Nutgram\Telegram\Types\Internal\BaseType;
 use SergiX44\Nutgram\Testing\TypeFaker;
 
 arch('check that the code is using strict types')
     ->expect('SergiX44\Nutgram')
-    ->toUseStrictTypes();
+    ->toUseStrictTypes()
+    ->ignoring([
+        // rector's SafeDeclareStrictTypesRector skips them: dynamic calls can't be proven type-safe
+        HigherOrderProxy::class,
+        SourceExplorer::class,
+    ]);
 
 arch('check that Telegram types extends BaseType')
     ->expect('SergiX44\Nutgram\Telegram\Types')
