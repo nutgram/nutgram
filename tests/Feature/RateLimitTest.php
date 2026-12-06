@@ -261,6 +261,21 @@ it('does not throttle if the user or chat is not set', function ($update) {
     $bot->assertReplyText('Hello!');
 })->with('deleted_business_messages');
 
+it('keeps handler withoutThrottle inside a group', function () {
+    $this->bot->throttle(1);
+
+    $this->bot->group(function (Nutgram $bot) {
+        $bot->onText('no', function (Nutgram $bot) {
+            $bot->sendMessage('no');
+        })->withoutThrottle();
+    });
+
+    TestClock::freeze();
+
+    $this->bot->hearText('no')->reply()->assertReplyText('no');
+    $this->bot->hearText('no')->reply()->assertReplyText('no');
+});
+
 it('does not throttle with withoutThrottle method', function () {
     $this->bot->throttle(1);
 

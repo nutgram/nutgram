@@ -535,3 +535,17 @@ describe('pattern matching with BackedEnum', function () {
         $bot->reply()->assertReplyText('called');
     })->with('paid_media_purchased');
 });
+
+it('keeps handler insensitive flag inside a group', function () {
+    $bot = Nutgram::fake();
+
+    $bot->group(function (Nutgram $bot) {
+        $bot->onText('hello', function (Nutgram $bot) {
+            $bot->sendMessage('called');
+        })->insensitive();
+    });
+
+    $bot->hearText('HELLO')
+        ->reply()
+        ->assertReplyText('called');
+});

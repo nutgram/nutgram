@@ -728,3 +728,29 @@ test('registerMyCommands returns a recap', function () {
         ],
     ]);
 });
+
+test('register ephemeral command inside a group', function () {
+    $bot = Nutgram::fake();
+
+    $history = [];
+
+    $bot->group(function (Nutgram $bot) {
+        $bot->onCommand('ban', function (Nutgram $bot) {
+            $bot->sendMessage('ban command!');
+        })->description('ban command')->ephemeral();
+    });
+
+    $bot->beforeApiRequest(function (Nutgram $bot, array $request) use (&$history) {
+        $history[] = $request['json'];
+
+        return $request;
+    });
+
+    $bot->registerMyCommands();
+
+    expect($history)->sequence(
+        fn ($x) => $x
+            ->commands->toBe('[{"command":"ban","description":"ban command","is_ephemeral":true}]')
+            ->scope->toBe('{"type":"default"}'),
+    );
+});
