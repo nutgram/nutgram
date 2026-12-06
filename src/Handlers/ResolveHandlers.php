@@ -309,7 +309,7 @@ abstract class ResolveHandlers extends CollectHandlers
                             }
                             $leaf->ephemeral($group->isEphemeral());
                         }
-                        $leaf->tags([...$leaf->getTags(), ...$tags]);
+                        $leaf->tags([...$tags, ...$leaf->getTags()]);
                         $leaf->unless($group->isDisabled());
                         $leaf->where($constraints);
                         $leaf->insensitive($group->isInsensitive());
