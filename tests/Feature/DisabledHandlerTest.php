@@ -61,3 +61,17 @@ it('does not register disabled handlers', function () {
 
     expect($history)->toBeEmpty();
 });
+
+it('does not run disabled handler inside enabled group', function () {
+    $bot = Nutgram::fake();
+
+    $bot->group(function (Nutgram $bot) {
+        $bot->onCommand('start', function (Nutgram $bot) {
+            $bot->sendMessage('hello');
+        })->unless(true);
+    });
+
+    $bot->hearText('/start')
+        ->reply()
+        ->assertNoReply();
+});

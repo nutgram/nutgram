@@ -299,7 +299,7 @@ abstract class ResolveHandlers extends CollectHandlers
                 function ($leaf) use ($rateLimiters, $constraints, $tags, $middlewares, $scopes, $group): void {
                     if ($leaf instanceof Handler) {
                         $leaf->appendRateLimiters(array_reverse($rateLimiters));
-                        $leaf->withoutThrottle($group->isWithoutRateLimit());
+                        $leaf->withoutThrottle($leaf->isWithoutRateLimit() || $group->isWithoutRateLimit());
                         foreach ($middlewares as $middleware) {
                             $leaf->middleware($middleware);
                         }
@@ -307,12 +307,12 @@ abstract class ResolveHandlers extends CollectHandlers
                             if (!empty($scopes)) {
                                 $leaf->scope($scopes);
                             }
-                            $leaf->ephemeral($group->isEphemeral());
+                            $leaf->ephemeral($leaf->isEphemeral() || $group->isEphemeral());
                         }
                         $leaf->tags([...$leaf->getTags(), ...$tags]);
-                        $leaf->unless($group->isDisabled());
+                        $leaf->unless($leaf->isDisabled() || $group->isDisabled());
                         $leaf->where($constraints);
-                        $leaf->insensitive($group->isInsensitive());
+                        $leaf->insensitive($leaf->isInsensitive() || $group->isInsensitive());
                     }
                 }
             );
