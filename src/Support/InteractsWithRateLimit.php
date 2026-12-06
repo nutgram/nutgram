@@ -12,7 +12,7 @@ trait InteractsWithRateLimit
     /** @var RateLimit[] */
     protected array $rateLimiters = [];
 
-    protected bool $withoutRateLimit = false;
+    protected ?bool $withoutRateLimit = null;
 
     /**
      * @param null|callable(Nutgram $bot, int $availableIn): void $warningCallback
@@ -49,7 +49,7 @@ trait InteractsWithRateLimit
         $this->rateLimiters = [...$this->rateLimiters, ...$rateLimiters];
     }
 
-    public function withoutThrottle(bool $value = true): self
+    public function withoutThrottle(?bool $value = true): self
     {
         $this->withoutRateLimit = $value;
 
@@ -57,6 +57,11 @@ trait InteractsWithRateLimit
     }
 
     public function isWithoutRateLimit(): bool
+    {
+        return $this->withoutRateLimit ?? false;
+    }
+
+    public function getWithoutRateLimit(): ?bool
     {
         return $this->withoutRateLimit;
     }

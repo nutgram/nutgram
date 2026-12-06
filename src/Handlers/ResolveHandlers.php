@@ -281,6 +281,7 @@ abstract class ResolveHandlers extends CollectHandlers
         array $currentTags = [],
         array $currentConstraints = [],
         array $currentRateLimiters = [],
+        ?bool $currentWithoutRateLimit = null,
     ) {
         foreach ($groups as $group) {
             $middlewares = [...$group->getMiddlewares(), ...$currentMiddlewares,];
@@ -291,15 +292,26 @@ abstract class ResolveHandlers extends CollectHandlers
                 ...$currentRateLimiters,
                 ...($group->getRateLimit() !== null ? [$group->getRateLimit()->setKey($group->getHash())] : []),
             ];
+            $withoutRateLimit = $currentWithoutRateLimit ?? $group->getWithoutRateLimit();
             ($group->groupCallable)($this);
 
             // apply the middleware stack to the current registered group handlers
             array_walk_recursive(
                 $this->groupHandlers,
-                function ($leaf) use ($rateLimiters, $constraints, $tags, $middlewares, $scopes, $group): void {
+                function ($leaf) use (
+                    $rateLimiters,
+                    $constraints,
+                    $tags,
+                    $middlewares,
+                    $scopes,
+                    $group,
+                    $withoutRateLimit
+                ): void {
                     if ($leaf instanceof Handler) {
                         $leaf->appendRateLimiters(array_reverse($rateLimiters));
-                        $leaf->withoutThrottle($group->isWithoutRateLimit());
+                        if ($withoutRateLimit !== null) {
+                            $leaf->withoutThrottle($withoutRateLimit);
+                        }
                         foreach ($middlewares as $middleware) {
                             $leaf->middleware($middleware);
                         }
@@ -323,7 +335,13 @@ abstract class ResolveHandlers extends CollectHandlers
             if (!empty($this->groups)) {
                 $groups = $this->groups;
                 $this->groups = [];
-                $this->resolveNestedGroups($groups, $middlewares, $scopes, $tags);
+                $this->resolveNestedGroups(
+                    groups: $groups,
+                    currentMiddlewares: $middlewares,
+                    currentScopes: $scopes,
+                    currentTags: $tags,
+                    currentWithoutRateLimit: $withoutRateLimit,
+                );
             }
         }
     }
