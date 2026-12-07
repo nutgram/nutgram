@@ -6,7 +6,6 @@ it('applies ephemeral to a handler with group', function (?bool $handler, ?bool 
     $bot = Nutgram::fake();
 
     $handlerGroup = $bot->group(function (Nutgram $bot) use ($isEphemeral, $handler) {
-
         $command = $bot->onCommand('start', function (Nutgram $bot) use ($isEphemeral) {
             expect($bot->currentHandler()->isEphemeral())->toBe($isEphemeral);
         });
@@ -14,7 +13,6 @@ it('applies ephemeral to a handler with group', function (?bool $handler, ?bool 
         if ($handler !== null) {
             $command->ephemeral($handler);
         }
-
     });
 
     if ($group !== null) {
@@ -22,7 +20,6 @@ it('applies ephemeral to a handler with group', function (?bool $handler, ?bool 
     }
 
     $bot->hearText('/start')->reply();
-
 })->with([
 //  HANDLER | GROUP | ephemeral
     [true, true, true],    // ✅
@@ -36,14 +33,13 @@ it('applies ephemeral to a handler with group', function (?bool $handler, ?bool 
     [null, null, false],
 ]);
 
-it('applies ephemeral to a handler with nested groups',
+it(
+    'applies ephemeral to a handler with nested groups',
     function (?bool $handler, ?bool $inner, ?bool $outer, bool $isEphemeral) {
         $bot = Nutgram::fake();
 
         $outerGroup = $bot->group(function (Nutgram $bot) use ($isEphemeral, $handler, $inner) {
-
             $innerGroup = $bot->group(function (Nutgram $bot) use ($isEphemeral, $handler) {
-
                 $command = $bot->onCommand('start', function (Nutgram $bot) use ($isEphemeral) {
                     expect($bot->currentHandler()->isEphemeral())->toBe($isEphemeral);
                 });
@@ -51,13 +47,11 @@ it('applies ephemeral to a handler with nested groups',
                 if ($handler !== null) {
                     $command->ephemeral($handler);
                 }
-
             });
 
             if ($inner !== null) {
                 $innerGroup->ephemeral($inner);
             }
-
         });
 
         if ($outer !== null) {
@@ -65,8 +59,8 @@ it('applies ephemeral to a handler with nested groups',
         }
 
         $bot->hearText('/start')->reply();
-
-    })->with([
+    }
+)->with([
 //  HANDLER | INNER | OUTER | ephemeral
     [true, true, true, true],   // ✅
     [true, true, false, false],

@@ -21,14 +21,12 @@ it('applies where* constraints to a handler with group', function (?array $handl
     $called = false;
 
     $groupObj = $bot->group(function (Nutgram $bot) use (&$called, $expected, $handler) {
-
         $handlerObj = $bot->onCommand('start', function (Nutgram $bot) use (&$called, $expected) {
             $called = true;
             expect($bot->currentHandler()->getConstraints())->toEqual($expected);
         });
 
         applyConstraint($handlerObj, $handler);
-
     });
 
     applyConstraint($groupObj, $group);
@@ -36,7 +34,6 @@ it('applies where* constraints to a handler with group', function (?array $handl
     $bot->hearText('/start')->reply();
 
     expect($called)->toBeTrue();
-
 })->with([
 //  HANDLER | GROUP | constraints
     'none' => [null, null, []],
@@ -84,26 +81,23 @@ it('applies where* constraints to a handler with group', function (?array $handl
     ],
 ]);
 
-it('applies where* constraints to a handler with nested groups',
+it(
+    'applies where* constraints to a handler with nested groups',
     function (?array $handler, ?array $inner, ?array $outer, array $expected) {
         $bot = Nutgram::fake();
         $called = false;
 
         $outerObj = $bot->group(function (Nutgram $bot) use (&$called, $expected, $handler, $inner) {
-
             $innerObj = $bot->group(function (Nutgram $bot) use (&$called, $expected, $handler) {
-
                 $handlerObj = $bot->onCommand('start', function (Nutgram $bot) use (&$called, $expected) {
                     $called = true;
                     expect($bot->currentHandler()->getConstraints())->toEqual($expected);
                 });
 
                 applyConstraint($handlerObj, $handler);
-
             });
 
             applyConstraint($innerObj, $inner);
-
         });
 
         applyConstraint($outerObj, $outer);
@@ -111,8 +105,8 @@ it('applies where* constraints to a handler with nested groups',
         $bot->hearText('/start')->reply();
 
         expect($called)->toBeTrue();
-
-    })->with([
+    }
+)->with([
 //  HANDLER | INNER | OUTER | constraints
     'none' => [null, null, null, []],
 
@@ -153,9 +147,7 @@ it('applies where* constraints to a handler with nested groups (EASY)', function
     $result = [];
 
     $bot->group(function (Nutgram $bot) use (&$result) {
-
         $bot->group(function (Nutgram $bot) use (&$result) {
-
             $bot->onCommand('test1 {foo}', function (Nutgram $bot) use (&$result) {
                 $result['test1'] = $bot->currentHandler()->getConstraints();
             })->where('foo', 'c');
@@ -163,7 +155,6 @@ it('applies where* constraints to a handler with nested groups (EASY)', function
             $bot->onCommand('test2 {foo}', function (Nutgram $bot) use (&$result) {
                 $result['test2'] = $bot->currentHandler()->getConstraints();
             });
-
         })->where('foo', 'b');
 
         $bot->onCommand('test3 {foo}', function (Nutgram $bot) use (&$result) {
@@ -173,7 +164,6 @@ it('applies where* constraints to a handler with nested groups (EASY)', function
         $bot->onCommand('test4 {foo}', function (Nutgram $bot) use (&$result) {
             $result['test4'] = $bot->currentHandler()->getConstraints();
         });
-
     })->where('foo', 'a');
 
     $bot->hearText('/test1 c')->reply();

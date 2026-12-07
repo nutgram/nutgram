@@ -45,15 +45,14 @@ function scopeNames(array $scopes): array
     return $names;
 }
 
-it('applies scopes to a handler with nested groups',
+it(
+    'applies scopes to a handler with nested groups',
     function (?array $handler, ?array $inner, ?array $outer, array $expected) {
         $bot = Nutgram::fake();
         $called = false;
 
         $outerGroup = $bot->group(function (Nutgram $bot) use (&$called, $expected, $handler, $inner) {
-
             $innerGroup = $bot->group(function (Nutgram $bot) use (&$called, $expected, $handler) {
-
                 $command = $bot->onCommand('start', function (Nutgram $bot) use (&$called, $expected) {
                     $called = true;
                     $actual = scopeNames($bot->currentHandler()->scopes());
@@ -64,11 +63,9 @@ it('applies scopes to a handler with nested groups',
                 });
 
                 applyScopes($command, $handler);
-
             });
 
             applyScopes($innerGroup, $inner);
-
         });
 
         applyScopes($outerGroup, $outer);
@@ -76,8 +73,8 @@ it('applies scopes to a handler with nested groups',
         $bot->hearText('/start')->reply();
 
         expect($called)->toBeTrue();
-
-    })->with([
+    }
+)->with([
 //  HANDLER | INNER | OUTER | scopes
     'none: default scope' => [null, null, null, [BotCommandScopeDefault::class]],
 
@@ -213,9 +210,7 @@ it('applies scopes to a handler with nested groups (simple)', function () {
     $bot = Nutgram::fake();
 
     $bot->group(function (Nutgram $bot) {
-
         $bot->group(function (Nutgram $bot) {
-
             $bot->onCommand('step1', function (Nutgram $bot) {
                 /** @var InternalCommand $command */
                 $command = $bot->currentHandler();
@@ -227,7 +222,6 @@ it('applies scopes to a handler with nested groups (simple)', function () {
                     ->toContainEqual(new BotCommandScopeAllChatAdministrators())
                     ->toContainEqual(new BotCommandScopeChat(123))
                     ->toContainEqual(new BotCommandScopeChat(321));
-
             })->scope([
                 new BotCommandScopeDefault(),
                 new BotCommandScopeChat(123),
@@ -243,7 +237,6 @@ it('applies scopes to a handler with nested groups (simple)', function () {
                     ->toContainEqual(new BotCommandScopeAllChatAdministrators())
                     ->toContainEqual(new BotCommandScopeChat(321));
             });
-
         })->scope(new BotCommandScopeAllChatAdministrators());
 
         $bot->onCommand('step3', function (Nutgram $bot) {
@@ -256,7 +249,6 @@ it('applies scopes to a handler with nested groups (simple)', function () {
                 ->toContainEqual(new BotCommandScopeDefault())
                 ->toContainEqual(new BotCommandScopeChat(123))
                 ->toContainEqual(new BotCommandScopeChat(321));
-
         })->scope([
             new BotCommandScopeDefault(),
             new BotCommandScopeChat(123),
@@ -270,9 +262,7 @@ it('applies scopes to a handler with nested groups (simple)', function () {
             expect($scopes)
                 ->toHaveCount(1)
                 ->toContainEqual(new BotCommandScopeChat(321));
-
         });
-
     })->scope(new BotCommandScopeChat(321));
 
     $bot->hearText('/step1')->reply();
