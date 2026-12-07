@@ -198,7 +198,7 @@ class Handler extends MiddlewareChain
         $data = [
             'pattern' => $this->pattern,
             'callable' => serialize($this->callable),
-            'disabled' => $this->disabled,
+            'disabled' => $this->isDisabled(),
             'constraints' => $this->constraints,
             'tags' => $this->tags,
             'insensitive' => $this->isInsensitive(),

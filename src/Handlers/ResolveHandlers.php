@@ -283,6 +283,7 @@ abstract class ResolveHandlers extends CollectHandlers
         array $currentRateLimiters = [],
         ?bool $currentWithoutRateLimit = null,
         ?bool $currentInsensitive = null,
+        ?bool $currentDisabled = null,
     ) {
         foreach ($groups as $group) {
             $middlewares = [...$group->getMiddlewares(), ...$currentMiddlewares,];
@@ -295,6 +296,7 @@ abstract class ResolveHandlers extends CollectHandlers
             ];
             $withoutRateLimit = $currentWithoutRateLimit ?? $group->getWithoutRateLimit();
             $insensitive = $currentInsensitive ?? $group->getInsensitive();
+            $disabled = $currentDisabled ?? $group->getDisabled();
             ($group->groupCallable)($this);
 
             // apply the middleware stack to the current registered group handlers
@@ -308,7 +310,8 @@ abstract class ResolveHandlers extends CollectHandlers
                     $scopes,
                     $group,
                     $withoutRateLimit,
-                    $insensitive
+                    $insensitive,
+                    $disabled
                 ): void {
                     if ($leaf instanceof Handler) {
                         $leaf->appendRateLimiters(array_reverse($rateLimiters));
@@ -325,7 +328,9 @@ abstract class ResolveHandlers extends CollectHandlers
                             $leaf->ephemeral($group->isEphemeral());
                         }
                         $leaf->tags([...$tags, ...$leaf->getTags()]);
-                        $leaf->unless($group->isDisabled());
+                        if ($disabled !== null) {
+                            $leaf->unless($disabled);
+                        }
                         $leaf->where($constraints);
                         if ($insensitive !== null) {
                             $leaf->insensitive($insensitive);
@@ -347,6 +352,7 @@ abstract class ResolveHandlers extends CollectHandlers
                     currentTags: $tags,
                     currentWithoutRateLimit: $withoutRateLimit,
                     currentInsensitive: $insensitive,
+                    currentDisabled: $disabled,
                 );
             }
         }

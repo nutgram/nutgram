@@ -59,7 +59,7 @@ class HandlerGroup
     public function getHash(): string
     {
         $data = [
-            'disabled' => $this->disabled,
+            'disabled' => $this->isDisabled(),
             'constraints' => $this->constraints,
             'insensitive' => $this->isInsensitive(),
             'tags' => $this->tags,
