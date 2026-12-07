@@ -284,6 +284,7 @@ abstract class ResolveHandlers extends CollectHandlers
         ?bool $currentWithoutRateLimit = null,
         ?bool $currentInsensitive = null,
         ?bool $currentDisabled = null,
+        ?bool $currentEphemeral = null,
     ) {
         foreach ($groups as $group) {
             $middlewares = [...$group->getMiddlewares(), ...$currentMiddlewares,];
@@ -297,6 +298,7 @@ abstract class ResolveHandlers extends CollectHandlers
             $withoutRateLimit = $currentWithoutRateLimit ?? $group->getWithoutRateLimit();
             $insensitive = $currentInsensitive ?? $group->getInsensitive();
             $disabled = $currentDisabled ?? $group->getDisabled();
+            $ephemeral = $currentEphemeral ?? $group->getEphemeral();
             ($group->groupCallable)($this);
 
             // apply the middleware stack to the current registered group handlers
@@ -308,10 +310,10 @@ abstract class ResolveHandlers extends CollectHandlers
                     $tags,
                     $middlewares,
                     $scopes,
-                    $group,
                     $withoutRateLimit,
                     $insensitive,
-                    $disabled
+                    $disabled,
+                    $ephemeral
                 ): void {
                     if ($leaf instanceof Handler) {
                         $leaf->appendRateLimiters(array_reverse($rateLimiters));
@@ -325,7 +327,9 @@ abstract class ResolveHandlers extends CollectHandlers
                             if (!empty($scopes)) {
                                 $leaf->scope($scopes);
                             }
-                            $leaf->ephemeral($group->isEphemeral());
+                            if ($ephemeral !== null) {
+                                $leaf->ephemeral($ephemeral);
+                            }
                         }
                         $leaf->tags([...$tags, ...$leaf->getTags()]);
                         if ($disabled !== null) {
@@ -353,6 +357,7 @@ abstract class ResolveHandlers extends CollectHandlers
                     currentWithoutRateLimit: $withoutRateLimit,
                     currentInsensitive: $insensitive,
                     currentDisabled: $disabled,
+                    currentEphemeral: $ephemeral,
                 );
             }
         }

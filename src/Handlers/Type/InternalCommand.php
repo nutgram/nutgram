@@ -85,14 +85,14 @@ final class InternalCommand extends Handler
             return new BotCommand(
                 command: $this->getName(),
                 description: $descriptions[$languageCode] ?? array_shift($descriptions),
-                is_ephemeral: $this->isEphemeral ? true : null,
+                is_ephemeral: $this->isEphemeral() ? true : null,
             );
         }
 
         return new BotCommand(
             command: $this->getName(),
             description: $descriptions['*'] ?? null,
-            is_ephemeral: $this->isEphemeral ? true : null,
+            is_ephemeral: $this->isEphemeral() ? true : null,
         );
     }
 }
