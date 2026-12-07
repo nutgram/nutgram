@@ -6,7 +6,8 @@ use SergiX44\Nutgram\Telegram\Types\Chat\Chat;
 use SergiX44\Nutgram\Telegram\Types\User\User;
 use SergiX44\Nutgram\Testing\TestClock;
 
-it('applies throttle to a handler with nested groups',
+it(
+    'applies throttle to a handler with nested groups',
     function (?int $handler, ?int $inner, ?int $outer, int $expectedCalls) {
         $bot = Nutgram::fake();
         $bot->setCommonUser(User::make(id: 123456789, is_bot: false, first_name: 'Tony'));
@@ -15,9 +16,7 @@ it('applies throttle to a handler with nested groups',
         // NOTE: the handler closure must not capture mutable state (e.g. a counter by reference):
         // the handler hash (used as default rate limit key) includes the serialized closure.
         $outerGroup = $bot->group(function (Nutgram $bot) use ($handler, $inner) {
-
             $innerGroup = $bot->group(function (Nutgram $bot) use ($handler) {
-
                 $command = $bot->onCommand('start', function (Nutgram $bot) {
                     $bot->sendMessage('handler called');
                 });
@@ -25,13 +24,11 @@ it('applies throttle to a handler with nested groups',
                 if ($handler !== null) {
                     $command->throttle($handler);
                 }
-
             });
 
             if ($inner !== null) {
                 $innerGroup->throttle($inner);
             }
-
         });
 
         if ($outer !== null) {
@@ -53,8 +50,8 @@ it('applies throttle to a handler with nested groups',
         }
 
         expect($calls)->toBe($expectedCalls);
-
-    })->with([
+    }
+)->with([
 //  HANDLER | INNER | OUTER | calls (out of 5)
     [1, 2, 3, 1],
     [1, 2, null, 1],
@@ -74,7 +71,6 @@ it('applies throttle to a handler with nested groups (test value)', function () 
     })->throttle(10);
 
     $bot->group(function (Nutgram $bot) {
-
         $bot->onText('level10', function (Nutgram $bot) {
             expect($bot->currentHandler()?->getRateLimit()?->getMaxAttempts())->toBe(9);
         });
@@ -84,7 +80,6 @@ it('applies throttle to a handler with nested groups (test value)', function () 
         })->throttle(1);
 
         $bot->group(function (Nutgram $bot) {
-
             $bot->onText('level20', function (Nutgram $bot) {
                 expect($bot->currentHandler()?->getRateLimit()?->getMaxAttempts())->toBe(8);
             });
@@ -92,17 +87,13 @@ it('applies throttle to a handler with nested groups (test value)', function () 
             $bot->onText('level21', function (Nutgram $bot) {
                 expect($bot->currentHandler()?->getRateLimit()?->getMaxAttempts())->toBe(2);
             })->throttle(2);
-
         })->throttle(8);
 
         $bot->group(function (Nutgram $bot) {
-
             $bot->onText('level30', function (Nutgram $bot) {
                 expect($bot->currentHandler()?->getRateLimit()?->getMaxAttempts())->toBe(9);
             });
-
         });
-
     })->throttle(9);
 
     $bot->hearText('root')->reply();

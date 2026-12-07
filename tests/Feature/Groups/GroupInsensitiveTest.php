@@ -6,7 +6,6 @@ it('applies insensitive to a handler with group', function (?bool $handler, ?boo
     $bot = Nutgram::fake();
 
     $handlerGroup = $bot->group(function (Nutgram $bot) use ($isInsensitive, $handler) {
-
         $command = $bot->onCommand('start', function (Nutgram $bot) use ($isInsensitive) {
             expect($bot->currentHandler()->isInsensitive())->toBe($isInsensitive);
         });
@@ -14,7 +13,6 @@ it('applies insensitive to a handler with group', function (?bool $handler, ?boo
         if ($handler !== null) {
             $command->insensitive($handler);
         }
-
     });
 
     if ($group !== null) {
@@ -22,7 +20,6 @@ it('applies insensitive to a handler with group', function (?bool $handler, ?boo
     }
 
     $bot->hearText('/start')->reply();
-
 })->with([
 //  HANDLER | GROUP | insensitive
     [true, true, true],    // ✅
@@ -36,14 +33,13 @@ it('applies insensitive to a handler with group', function (?bool $handler, ?boo
     [null, null, false],
 ]);
 
-it('applies insensitive to a handler with nested groups',
+it(
+    'applies insensitive to a handler with nested groups',
     function (?bool $handler, ?bool $inner, ?bool $outer, bool $isInsensitive) {
         $bot = Nutgram::fake();
 
         $outerGroup = $bot->group(function (Nutgram $bot) use ($isInsensitive, $handler, $inner) {
-
             $innerGroup = $bot->group(function (Nutgram $bot) use ($isInsensitive, $handler) {
-
                 $command = $bot->onCommand('start', function (Nutgram $bot) use ($isInsensitive) {
                     expect($bot->currentHandler()->isInsensitive())->toBe($isInsensitive);
                 });
@@ -51,13 +47,11 @@ it('applies insensitive to a handler with nested groups',
                 if ($handler !== null) {
                     $command->insensitive($handler);
                 }
-
             });
 
             if ($inner !== null) {
                 $innerGroup->insensitive($inner);
             }
-
         });
 
         if ($outer !== null) {
@@ -65,8 +59,8 @@ it('applies insensitive to a handler with nested groups',
         }
 
         $bot->hearText('/start')->reply();
-
-    })->with([
+    }
+)->with([
 //  HANDLER | INNER | OUTER | insensitive
     [true, true, true, true],   // ✅
     [true, true, false, false],
