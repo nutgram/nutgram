@@ -356,6 +356,7 @@ abstract class ResolveHandlers extends CollectHandlers
                     currentScopes: $scopes,
                     currentTags: $tags,
                     currentConstraints: $constraints,
+                    currentRateLimiters: $rateLimiters,
                     currentWithoutRateLimit: $withoutRateLimit,
                     currentInsensitive: $insensitive,
                     currentDisabled: $disabled,
