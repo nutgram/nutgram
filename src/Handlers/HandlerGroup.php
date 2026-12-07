@@ -61,7 +61,7 @@ class HandlerGroup
         $data = [
             'disabled' => $this->disabled,
             'constraints' => $this->constraints,
-            'insensitive' => $this->insensitive,
+            'insensitive' => $this->isInsensitive(),
             'tags' => $this->tags,
         ];
 

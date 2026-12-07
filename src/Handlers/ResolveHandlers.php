@@ -282,6 +282,7 @@ abstract class ResolveHandlers extends CollectHandlers
         array $currentConstraints = [],
         array $currentRateLimiters = [],
         ?bool $currentWithoutRateLimit = null,
+        ?bool $currentInsensitive = null,
     ) {
         foreach ($groups as $group) {
             $middlewares = [...$group->getMiddlewares(), ...$currentMiddlewares,];
@@ -293,6 +294,7 @@ abstract class ResolveHandlers extends CollectHandlers
                 ...($group->getRateLimit() !== null ? [$group->getRateLimit()->setKey($group->getHash())] : []),
             ];
             $withoutRateLimit = $currentWithoutRateLimit ?? $group->getWithoutRateLimit();
+            $insensitive = $currentInsensitive ?? $group->getInsensitive();
             ($group->groupCallable)($this);
 
             // apply the middleware stack to the current registered group handlers
@@ -305,7 +307,8 @@ abstract class ResolveHandlers extends CollectHandlers
                     $middlewares,
                     $scopes,
                     $group,
-                    $withoutRateLimit
+                    $withoutRateLimit,
+                    $insensitive
                 ): void {
                     if ($leaf instanceof Handler) {
                         $leaf->appendRateLimiters(array_reverse($rateLimiters));
@@ -324,7 +327,9 @@ abstract class ResolveHandlers extends CollectHandlers
                         $leaf->tags([...$tags, ...$leaf->getTags()]);
                         $leaf->unless($group->isDisabled());
                         $leaf->where($constraints);
-                        $leaf->insensitive($group->isInsensitive());
+                        if ($insensitive !== null) {
+                            $leaf->insensitive($insensitive);
+                        }
                     }
                 }
             );
@@ -341,6 +346,7 @@ abstract class ResolveHandlers extends CollectHandlers
                     currentScopes: $scopes,
                     currentTags: $tags,
                     currentWithoutRateLimit: $withoutRateLimit,
+                    currentInsensitive: $insensitive,
                 );
             }
         }
