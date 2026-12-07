@@ -335,7 +335,8 @@ abstract class ResolveHandlers extends CollectHandlers
                         if ($disabled !== null) {
                             $leaf->unless($disabled);
                         }
-                        $leaf->where($constraints);
+                        // handler constraints take precedence over the group ones
+                        $leaf->where(array_diff_key($constraints, $leaf->getConstraints()));
                         if ($insensitive !== null) {
                             $leaf->insensitive($insensitive);
                         }
@@ -354,6 +355,7 @@ abstract class ResolveHandlers extends CollectHandlers
                     currentMiddlewares: $middlewares,
                     currentScopes: $scopes,
                     currentTags: $tags,
+                    currentConstraints: $constraints,
                     currentWithoutRateLimit: $withoutRateLimit,
                     currentInsensitive: $insensitive,
                     currentDisabled: $disabled,
