@@ -7,13 +7,21 @@ it('applies withoutThrottle to a handler with group', function (?bool $handler, 
     $bot = Nutgram::fake();
     $bot->throttle(1);
 
-    $bot->group(function (Nutgram $bot) use ($isWithoutThrottle, $handler) {
+    $handlerGroup = $bot->group(function (Nutgram $bot) use ($isWithoutThrottle, $handler) {
 
-        $bot->onCommand('start', function (Nutgram $bot) use ($isWithoutThrottle) {
+        $command = $bot->onCommand('start', function (Nutgram $bot) use ($isWithoutThrottle) {
             expect($bot->currentHandler()->isWithoutRateLimit())->toBe($isWithoutThrottle);
-        })->withoutThrottle($handler);
+        });
 
-    })->withoutThrottle($group);
+        if ($handler !== null) {
+            $command->withoutThrottle($handler);
+        }
+
+    });
+
+    if ($group !== null) {
+        $handlerGroup->withoutThrottle($group);
+    }
 
     TestClock::freeze();
 
@@ -37,17 +45,29 @@ it('applies withoutThrottle to a handler with nested groups',
         $bot = Nutgram::fake();
         $bot->throttle(1);
 
-        $bot->group(function (Nutgram $bot) use ($isWithoutThrottle, $handler, $inner) {
+        $outerGroup = $bot->group(function (Nutgram $bot) use ($isWithoutThrottle, $handler, $inner) {
 
-            $bot->group(function (Nutgram $bot) use ($isWithoutThrottle, $handler) {
+            $innerGroup = $bot->group(function (Nutgram $bot) use ($isWithoutThrottle, $handler) {
 
-                $bot->onCommand('start', function (Nutgram $bot) use ($isWithoutThrottle) {
+                $command = $bot->onCommand('start', function (Nutgram $bot) use ($isWithoutThrottle) {
                     expect($bot->currentHandler()->isWithoutRateLimit())->toBe($isWithoutThrottle);
-                })->withoutThrottle($handler);
+                });
 
-            })->withoutThrottle($inner);
+                if ($handler !== null) {
+                    $command->withoutThrottle($handler);
+                }
 
-        })->withoutThrottle($outer);
+            });
+
+            if ($inner !== null) {
+                $innerGroup->withoutThrottle($inner);
+            }
+
+        });
+
+        if ($outer !== null) {
+            $outerGroup->withoutThrottle($outer);
+        }
 
         TestClock::freeze();
 

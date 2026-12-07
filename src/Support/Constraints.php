@@ -66,7 +66,7 @@ trait Constraints
         return $this->constraints;
     }
 
-    public function insensitive(?bool $value = true): self
+    public function insensitive(bool $value = true): self
     {
         $this->insensitive = $value;
 

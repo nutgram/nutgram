@@ -8,7 +8,7 @@ trait IsEphemeral
 {
     protected ?bool $isEphemeral = null;
 
-    public function ephemeral(?bool $value = true): self
+    public function ephemeral(bool $value = true): self
     {
         $this->isEphemeral = $value;
         return $this;

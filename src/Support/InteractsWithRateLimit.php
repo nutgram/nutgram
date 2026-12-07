@@ -49,7 +49,7 @@ trait InteractsWithRateLimit
         $this->rateLimiters = [...$this->rateLimiters, ...$rateLimiters];
     }
 
-    public function withoutThrottle(?bool $value = true): self
+    public function withoutThrottle(bool $value = true): self
     {
         $this->withoutRateLimit = $value;
 

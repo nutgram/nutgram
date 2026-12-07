@@ -5,13 +5,21 @@ use SergiX44\Nutgram\Nutgram;
 it('applies insensitive to a handler with group', function (?bool $handler, ?bool $group, bool $isInsensitive) {
     $bot = Nutgram::fake();
 
-    $bot->group(function (Nutgram $bot) use ($isInsensitive, $handler) {
+    $handlerGroup = $bot->group(function (Nutgram $bot) use ($isInsensitive, $handler) {
 
-        $bot->onCommand('start', function (Nutgram $bot) use ($isInsensitive) {
+        $command = $bot->onCommand('start', function (Nutgram $bot) use ($isInsensitive) {
             expect($bot->currentHandler()->isInsensitive())->toBe($isInsensitive);
-        })->insensitive($handler);
+        });
 
-    })->insensitive($group);
+        if ($handler !== null) {
+            $command->insensitive($handler);
+        }
+
+    });
+
+    if ($group !== null) {
+        $handlerGroup->insensitive($group);
+    }
 
     $bot->hearText('/start')->reply();
 
@@ -32,17 +40,29 @@ it('applies insensitive to a handler with nested groups',
     function (?bool $handler, ?bool $inner, ?bool $outer, bool $isInsensitive) {
         $bot = Nutgram::fake();
 
-        $bot->group(function (Nutgram $bot) use ($isInsensitive, $handler, $inner) {
+        $outerGroup = $bot->group(function (Nutgram $bot) use ($isInsensitive, $handler, $inner) {
 
-            $bot->group(function (Nutgram $bot) use ($isInsensitive, $handler) {
+            $innerGroup = $bot->group(function (Nutgram $bot) use ($isInsensitive, $handler) {
 
-                $bot->onCommand('start', function (Nutgram $bot) use ($isInsensitive) {
+                $command = $bot->onCommand('start', function (Nutgram $bot) use ($isInsensitive) {
                     expect($bot->currentHandler()->isInsensitive())->toBe($isInsensitive);
-                })->insensitive($handler);
+                });
 
-            })->insensitive($inner);
+                if ($handler !== null) {
+                    $command->insensitive($handler);
+                }
 
-        })->insensitive($outer);
+            });
+
+            if ($inner !== null) {
+                $innerGroup->insensitive($inner);
+            }
+
+        });
+
+        if ($outer !== null) {
+            $outerGroup->insensitive($outer);
+        }
 
         $bot->hearText('/start')->reply();
 

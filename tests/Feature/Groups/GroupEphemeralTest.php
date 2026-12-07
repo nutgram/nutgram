@@ -5,13 +5,21 @@ use SergiX44\Nutgram\Nutgram;
 it('applies ephemeral to a handler with group', function (?bool $handler, ?bool $group, bool $isEphemeral) {
     $bot = Nutgram::fake();
 
-    $bot->group(function (Nutgram $bot) use ($isEphemeral, $handler) {
+    $handlerGroup = $bot->group(function (Nutgram $bot) use ($isEphemeral, $handler) {
 
-        $bot->onCommand('start', function (Nutgram $bot) use ($isEphemeral) {
+        $command = $bot->onCommand('start', function (Nutgram $bot) use ($isEphemeral) {
             expect($bot->currentHandler()->isEphemeral())->toBe($isEphemeral);
-        })->ephemeral($handler);
+        });
 
-    })->ephemeral($group);
+        if ($handler !== null) {
+            $command->ephemeral($handler);
+        }
+
+    });
+
+    if ($group !== null) {
+        $handlerGroup->ephemeral($group);
+    }
 
     $bot->hearText('/start')->reply();
 
@@ -32,17 +40,29 @@ it('applies ephemeral to a handler with nested groups',
     function (?bool $handler, ?bool $inner, ?bool $outer, bool $isEphemeral) {
         $bot = Nutgram::fake();
 
-        $bot->group(function (Nutgram $bot) use ($isEphemeral, $handler, $inner) {
+        $outerGroup = $bot->group(function (Nutgram $bot) use ($isEphemeral, $handler, $inner) {
 
-            $bot->group(function (Nutgram $bot) use ($isEphemeral, $handler) {
+            $innerGroup = $bot->group(function (Nutgram $bot) use ($isEphemeral, $handler) {
 
-                $bot->onCommand('start', function (Nutgram $bot) use ($isEphemeral) {
+                $command = $bot->onCommand('start', function (Nutgram $bot) use ($isEphemeral) {
                     expect($bot->currentHandler()->isEphemeral())->toBe($isEphemeral);
-                })->ephemeral($handler);
+                });
 
-            })->ephemeral($inner);
+                if ($handler !== null) {
+                    $command->ephemeral($handler);
+                }
 
-        })->ephemeral($outer);
+            });
+
+            if ($inner !== null) {
+                $innerGroup->ephemeral($inner);
+            }
+
+        });
+
+        if ($outer !== null) {
+            $outerGroup->ephemeral($outer);
+        }
 
         $bot->hearText('/start')->reply();
 

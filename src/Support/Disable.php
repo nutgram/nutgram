@@ -8,7 +8,7 @@ trait Disable
 {
     protected ?bool $disabled = null;
 
-    public function unless(?bool $condition): self
+    public function unless(bool $condition): self
     {
         $this->disabled = $condition;
         return $this;

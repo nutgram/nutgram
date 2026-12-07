@@ -6,13 +6,21 @@ it('applies unless to a handler with group', function (?bool $handler, ?bool $gr
     $bot = Nutgram::fake();
     $called = false;
 
-    $bot->group(function (Nutgram $bot) use (&$called, $handler) {
+    $handlerGroup = $bot->group(function (Nutgram $bot) use (&$called, $handler) {
 
-        $bot->onCommand('start', function (Nutgram $bot) use (&$called) {
+        $command = $bot->onCommand('start', function (Nutgram $bot) use (&$called) {
             $called = true;
-        })->unless($handler);
+        });
 
-    })->unless($group);
+        if ($handler !== null) {
+            $command->unless($handler);
+        }
+
+    });
+
+    if ($group !== null) {
+        $handlerGroup->unless($group);
+    }
 
     $bot->hearText('/start')->reply();
 
@@ -36,17 +44,29 @@ it('applies unless to a handler with nested groups',
         $bot = Nutgram::fake();
         $called = false;
 
-        $bot->group(function (Nutgram $bot) use (&$called, $handler, $inner) {
+        $outerGroup = $bot->group(function (Nutgram $bot) use (&$called, $handler, $inner) {
 
-            $bot->group(function (Nutgram $bot) use (&$called, $handler) {
+            $innerGroup = $bot->group(function (Nutgram $bot) use (&$called, $handler) {
 
-                $bot->onCommand('start', function (Nutgram $bot) use (&$called) {
+                $command = $bot->onCommand('start', function (Nutgram $bot) use (&$called) {
                     $called = true;
-                })->unless($handler);
+                });
 
-            })->unless($inner);
+                if ($handler !== null) {
+                    $command->unless($handler);
+                }
 
-        })->unless($outer);
+            });
+
+            if ($inner !== null) {
+                $innerGroup->unless($inner);
+            }
+
+        });
+
+        if ($outer !== null) {
+            $outerGroup->unless($outer);
+        }
 
         $bot->hearText('/start')->reply();
 
