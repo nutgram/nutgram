@@ -101,10 +101,14 @@ class Handler extends MiddlewareChain
             array_shift($matches);
 
             $params = [];
+            $skipNext = false;
             foreach ($matches as $k => $v) {
-                if (is_numeric($k) && is_string(array_search($v, $matches, true))) {
+                // preg_match puts each named group twice: by name, then by number
+                if ($skipNext) {
+                    $skipNext = false;
                     continue;
                 }
+                $skipNext = is_string($k);
                 $v = $v === '' ? null : $v;
 
                 if (is_string($k) && $container->has("param.$k")) {
