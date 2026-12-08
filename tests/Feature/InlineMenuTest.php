@@ -8,6 +8,7 @@ use SergiX44\Nutgram\Telegram\Types\Keyboard\InlineKeyboardMarkup;
 use SergiX44\Nutgram\Tests\Fixtures\Conversations\InlineMenu\MissingMethodMenu;
 use SergiX44\Nutgram\Tests\Fixtures\Conversations\InlineMenu\ValidButtonNoCallbackMenu;
 use SergiX44\Nutgram\Tests\Fixtures\Conversations\InlineMenu\ValidButtonNoDataMenu;
+use SergiX44\Nutgram\Tests\Fixtures\Conversations\InlineMenu\ValidLongMultibyteTextMenu;
 use SergiX44\Nutgram\Tests\Fixtures\Conversations\InlineMenu\ValidNoEndMenu;
 use SergiX44\Nutgram\Tests\Fixtures\Conversations\InlineMenu\ValidReopenMenu;
 use SergiX44\Nutgram\Tests\Fixtures\Conversations\InlineMenu\ValidSameDataMenu;
@@ -57,6 +58,29 @@ test('valid inline menu + no end + no data', function () {
         ->hearCallbackQueryData('Red')
         ->reply()
         ->assertReplyText('Choosen: Red!')
+        ->assertReply('answerCallbackQuery', index: 1);
+});
+
+test('valid inline menu + no data + long multibyte button text', function () {
+    $bot = Nutgram::fake();
+    $bot->onMessage(ValidLongMultibyteTextMenu::class);
+
+    // the button text is 82 bytes long: the generated callback data
+    // is cut at 63 bytes, without splitting the last character
+    $callbackData = 'Подписаться на ежедневную рассылк';
+
+    $bot
+        ->willStartConversation()
+        ->hearText('start')
+        ->reply()
+        ->assertReplyMessage([
+            'text' => 'Choose an option:',
+            'reply_markup' => new InlineKeyboardMarkup()
+                ->addRow(new InlineKeyboardButton(ValidLongMultibyteTextMenu::BUTTON_TEXT, callback_data: $callbackData))
+        ])
+        ->hearCallbackQueryData($callbackData)
+        ->reply()
+        ->assertReplyText('Done!')
         ->assertReply('answerCallbackQuery', index: 1);
 });
 

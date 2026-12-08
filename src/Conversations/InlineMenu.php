@@ -87,7 +87,16 @@ abstract class InlineMenu extends Conversation
             }
 
             if (str_starts_with($button->callback_data, '@')) {
-                $button->callback_data = substr($button->text, 0, Limits::CALLBACK_DATA_LENGTH).$button->callback_data;
+                $text = substr($button->text, 0, Limits::CALLBACK_DATA_LENGTH);
+
+                // don't leave half of a multibyte character at the end of the cut text
+                if (preg_match('//u', $button->text) === 1) {
+                    while (preg_match('//u', $text) !== 1) {
+                        $text = substr($text, 0, -1);
+                    }
+                }
+
+                $button->callback_data = $text.$button->callback_data;
             }
 
             @[$callbackData, $method] = explode('@', $button->callback_data);
