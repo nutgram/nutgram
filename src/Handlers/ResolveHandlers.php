@@ -333,7 +333,7 @@ abstract class ResolveHandlers extends CollectHandlers
                         }
                         $leaf->tags([...$tags, ...$leaf->getTags()]);
                         if ($disabled !== null) {
-                            $leaf->unless($disabled);
+                            $leaf->unless(!$disabled);
                         }
                         // handler constraints take precedence over the group ones
                         $leaf->where(array_diff_key($constraints, $leaf->getConstraints()));

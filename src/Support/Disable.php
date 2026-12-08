@@ -10,7 +10,7 @@ trait Disable
 
     public function unless(bool $condition): self
     {
-        $this->disabled = $condition;
+        $this->disabled = !$condition;
         return $this;
     }
 
