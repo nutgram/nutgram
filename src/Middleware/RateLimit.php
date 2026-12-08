@@ -83,4 +83,14 @@ class RateLimit
 
         return $this;
     }
+
+    public function getMaxAttempts(): int
+    {
+        return $this->maxAttempts;
+    }
+
+    public function getDecaySeconds(): int
+    {
+        return $this->decaySeconds;
+    }
 }

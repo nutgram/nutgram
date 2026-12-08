@@ -6,7 +6,7 @@ namespace SergiX44\Nutgram\Support;
 
 trait IsEphemeral
 {
-    protected bool $isEphemeral = false;
+    protected ?bool $isEphemeral = null;
 
     public function ephemeral(bool $value = true): self
     {
@@ -15,6 +15,11 @@ trait IsEphemeral
     }
 
     public function isEphemeral(): bool
+    {
+        return $this->isEphemeral ?? false;
+    }
+
+    public function getEphemeral(): ?bool
     {
         return $this->isEphemeral;
     }

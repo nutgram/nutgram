@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SergiX44\Nutgram\Handlers\Type;
 
 use SergiX44\Nutgram\Handlers\Handler;
+use SergiX44\Nutgram\Support\HasScopes;
 use SergiX44\Nutgram\Support\IsEphemeral;
 use SergiX44\Nutgram\Telegram\Types\Command\BotCommand;
 use SergiX44\Nutgram\Telegram\Types\Command\BotCommandScope;
@@ -13,10 +14,9 @@ use SergiX44\Nutgram\Telegram\Types\Command\BotCommandScopeDefault;
 final class InternalCommand extends Handler
 {
     use IsEphemeral;
+    use HasScopes;
 
     protected array $description = [];
-
-    protected array $scopes = [];
 
     /**
      * @param callable|callable-string|class-string|array $callable
@@ -57,24 +57,11 @@ final class InternalCommand extends Handler
     }
 
     /**
-     * @param BotCommandScope|BotCommandScope[] $scope
-     */
-    public function scope(BotCommandScope|array $scope): InternalCommand
-    {
-        if (!is_array($scope)) {
-            $scope = [$scope];
-        }
-
-        $this->scopes = array_merge($this->scopes, $scope);
-        return $this;
-    }
-
-    /**
      * @return BotCommandScope[]
      */
     public function scopes(): array
     {
-        return !empty($this->scopes) ? $this->scopes : [new BotCommandScopeDefault];
+        return !empty($this->getScopes()) ? $this->getScopes() : [new BotCommandScopeDefault];
     }
 
     public function toBotCommand(?string $languageCode = null): BotCommand
@@ -85,14 +72,14 @@ final class InternalCommand extends Handler
             return new BotCommand(
                 command: $this->getName(),
                 description: $descriptions[$languageCode] ?? array_shift($descriptions),
-                is_ephemeral: $this->isEphemeral ? true : null,
+                is_ephemeral: $this->isEphemeral() ? true : null,
             );
         }
 
         return new BotCommand(
             command: $this->getName(),
             description: $descriptions['*'] ?? null,
-            is_ephemeral: $this->isEphemeral ? true : null,
+            is_ephemeral: $this->isEphemeral() ? true : null,
         );
     }
 }

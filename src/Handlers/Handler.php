@@ -195,7 +195,7 @@ class Handler extends MiddlewareChain
 
     protected function getPatternFlags(): string
     {
-        return $this->insensitive ? 'mui' : 'mu';
+        return $this->isInsensitive() ? 'mui' : 'mu';
     }
 
     public function getHash(): string
@@ -203,10 +203,10 @@ class Handler extends MiddlewareChain
         $data = [
             'pattern' => $this->pattern,
             'callable' => serialize($this->callable),
-            'disabled' => $this->disabled,
+            'disabled' => $this->isDisabled(),
             'constraints' => $this->constraints,
             'tags' => $this->tags,
-            'insensitive' => $this->insensitive,
+            'insensitive' => $this->isInsensitive(),
             'parameters' => $this->parameters,
             'skippedGlobalMiddlewares' => $this->skippedGlobalMiddlewares,
         ];

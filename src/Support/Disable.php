@@ -6,7 +6,7 @@ namespace SergiX44\Nutgram\Support;
 
 trait Disable
 {
-    protected bool $disabled = false;
+    protected ?bool $disabled = null;
 
     public function unless(bool $condition): self
     {
@@ -15,6 +15,11 @@ trait Disable
     }
 
     public function isDisabled(): bool
+    {
+        return $this->disabled ?? false;
+    }
+
+    public function getDisabled(): ?bool
     {
         return $this->disabled;
     }

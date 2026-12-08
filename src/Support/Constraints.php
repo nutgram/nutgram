@@ -10,7 +10,7 @@ trait Constraints
 {
     protected array $constraints = [];
 
-    protected bool $insensitive = false;
+    protected ?bool $insensitive = null;
 
     public function where(array|string $parameter, ?string $constraint = null): self
     {
@@ -74,6 +74,11 @@ trait Constraints
     }
 
     public function isInsensitive(): bool
+    {
+        return $this->insensitive ?? false;
+    }
+
+    public function getInsensitive(): ?bool
     {
         return $this->insensitive;
     }

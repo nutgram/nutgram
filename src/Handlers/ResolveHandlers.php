@@ -281,6 +281,10 @@ abstract class ResolveHandlers extends CollectHandlers
         array $currentTags = [],
         array $currentConstraints = [],
         array $currentRateLimiters = [],
+        ?bool $currentWithoutRateLimit = null,
+        ?bool $currentInsensitive = null,
+        ?bool $currentDisabled = null,
+        ?bool $currentEphemeral = null,
     ) {
         foreach ($groups as $group) {
             $middlewares = [...$group->getMiddlewares(), ...$currentMiddlewares,];
@@ -291,15 +295,31 @@ abstract class ResolveHandlers extends CollectHandlers
                 ...$currentRateLimiters,
                 ...($group->getRateLimit() !== null ? [$group->getRateLimit()->setKey($group->getHash())] : []),
             ];
+            $withoutRateLimit = $currentWithoutRateLimit ?? $group->getWithoutRateLimit();
+            $insensitive = $currentInsensitive ?? $group->getInsensitive();
+            $disabled = $currentDisabled ?? $group->getDisabled();
+            $ephemeral = $currentEphemeral ?? $group->getEphemeral();
             ($group->groupCallable)($this);
 
             // apply the middleware stack to the current registered group handlers
             array_walk_recursive(
                 $this->groupHandlers,
-                function ($leaf) use ($rateLimiters, $constraints, $tags, $middlewares, $scopes, $group): void {
+                function ($leaf) use (
+                    $rateLimiters,
+                    $constraints,
+                    $tags,
+                    $middlewares,
+                    $scopes,
+                    $withoutRateLimit,
+                    $insensitive,
+                    $disabled,
+                    $ephemeral
+                ): void {
                     if ($leaf instanceof Handler) {
                         $leaf->appendRateLimiters(array_reverse($rateLimiters));
-                        $leaf->withoutThrottle($group->isWithoutRateLimit());
+                        if ($withoutRateLimit !== null) {
+                            $leaf->withoutThrottle($withoutRateLimit);
+                        }
                         foreach ($middlewares as $middleware) {
                             $leaf->middleware($middleware);
                         }
@@ -307,12 +327,19 @@ abstract class ResolveHandlers extends CollectHandlers
                             if (!empty($scopes)) {
                                 $leaf->scope($scopes);
                             }
-                            $leaf->ephemeral($group->isEphemeral());
+                            if ($ephemeral !== null) {
+                                $leaf->ephemeral($ephemeral);
+                            }
                         }
-                        $leaf->tags([...$leaf->getTags(), ...$tags]);
-                        $leaf->unless($group->isDisabled());
-                        $leaf->where($constraints);
-                        $leaf->insensitive($group->isInsensitive());
+                        $leaf->tags([...$tags, ...$leaf->getTags()]);
+                        if ($disabled !== null) {
+                            $leaf->unless($disabled);
+                        }
+                        // handler constraints take precedence over the group ones
+                        $leaf->where(array_diff_key($constraints, $leaf->getConstraints()));
+                        if ($insensitive !== null) {
+                            $leaf->insensitive($insensitive);
+                        }
                     }
                 }
             );
@@ -323,7 +350,18 @@ abstract class ResolveHandlers extends CollectHandlers
             if (!empty($this->groups)) {
                 $groups = $this->groups;
                 $this->groups = [];
-                $this->resolveNestedGroups($groups, $middlewares, $scopes, $tags);
+                $this->resolveNestedGroups(
+                    groups: $groups,
+                    currentMiddlewares: $middlewares,
+                    currentScopes: $scopes,
+                    currentTags: $tags,
+                    currentConstraints: $constraints,
+                    currentRateLimiters: $rateLimiters,
+                    currentWithoutRateLimit: $withoutRateLimit,
+                    currentInsensitive: $insensitive,
+                    currentDisabled: $disabled,
+                    currentEphemeral: $ephemeral,
+                );
             }
         }
     }
