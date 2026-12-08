@@ -9,7 +9,7 @@ it('does not disable handler', function () {
 
     $bot->onCommand('start', function (Nutgram $bot) {
         $bot->sendMessage('hello');
-    })->unless(false);
+    })->unless(true);
 
     $bot->hearText('/start')
         ->reply()
@@ -21,7 +21,7 @@ it('does not run disabled handler', function () {
 
     $bot->onCommand('start', function (Nutgram $bot) {
         $bot->sendMessage('hello');
-    })->unless(true);
+    })->unless(false);
 
     $bot->hearText('/start')
         ->reply()
@@ -35,7 +35,7 @@ it('does not run disabled handler inside group', function () {
         $bot->onCommand('start', function (Nutgram $bot) {
             $bot->sendMessage('hello');
         });
-    })->unless(true);
+    })->unless(false);
 
     $bot->hearText('/start')
         ->reply()
@@ -49,7 +49,7 @@ it('does not register disabled handlers', function () {
 
     $bot->onCommand('start', function (Nutgram $bot) {
         $bot->sendMessage('hello');
-    })->description('start command')->unless(true);
+    })->description('start command')->unless(false);
 
     $bot->beforeApiRequest(function (Nutgram $bot, array $request) use (&$history) {
         $history[] = $request['json'];
