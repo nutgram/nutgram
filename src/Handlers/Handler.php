@@ -100,15 +100,16 @@ class Handler extends MiddlewareChain
         if ($regexMatched) {
             array_shift($matches);
 
+            // named groups appear twice: first by name, then by index (skip the index duplicate)
             $params = [];
             $skipNext = false;
             foreach ($matches as $k => $v) {
-                // preg_match puts each named group twice: by name, then by number
-                if ($skipNext) {
+                if (is_int($k) && $skipNext) {
                     $skipNext = false;
                     continue;
                 }
                 $skipNext = is_string($k);
+
                 $v = $v === '' ? null : $v;
 
                 if (is_string($k) && $container->has("param.$k")) {
