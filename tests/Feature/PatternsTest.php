@@ -308,6 +308,24 @@ it('calls handler on callback query data', function () {
         ->assertReplyText('called');
 });
 
+it('passes regex group values equal to named parameter values', function (string $pattern, string $hear, array $expected) {
+    $bot = Nutgram::fake();
+
+    $received = null;
+    $bot->onText($pattern, function (Nutgram $bot, ...$params) use (&$received) {
+        $received = $params;
+    });
+
+    $bot->hearText($hear)->reply();
+
+    expect($received)->toBe($expected);
+})->with([
+    'named first' => ['{name} (foo|bar)', 'foo foo', ['foo', 'foo']],
+    'regex group first' => ['(foo|bar) {name}', 'foo foo', ['foo', 'foo']],
+    'different values' => ['{name} (foo|bar)', 'foo bar', ['foo', 'bar']],
+    'unmatched groups' => ['q(?<a>x)?(y)?(?<b>z)?', 'q', [null, null, null]],
+]);
+
 it('uses valid named parameters', function ($hearParameter, $expected) {
     $bot = Nutgram::fake();
 
