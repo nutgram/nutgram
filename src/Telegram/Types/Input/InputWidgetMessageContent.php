@@ -125,10 +125,4 @@ class InputWidgetMessageContent extends BaseType implements InputMessageContent
         $this->allow_queries = $allow_queries;
         $this->is_shared = $is_shared;
     }
-
-
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
-    }
 }

@@ -73,10 +73,4 @@ class InputSharedWidgetMessageContent extends BaseType implements InputMessageCo
         $this->caption_entities = $caption_entities;
         $this->show_caption_above_media = $show_caption_above_media;
     }
-
-
-    public function jsonSerialize(): array
-    {
-        return $this->toArray();
-    }
 }
