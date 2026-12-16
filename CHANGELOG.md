@@ -2,6 +2,14 @@
 
 All notable changes to `nutgram` will be documented in this file.
 
+## 5.0.7 - 2026-12-16
+
+### What's Changed
+
+* fix: add missing constructors by @Lukasss93 in https://github.com/nutgram/nutgram/pull/1055
+
+**Full Changelog**: https://github.com/nutgram/nutgram/compare/5.0.6...5.0.7
+
 ## 5.0.6 - 2026-12-11
 
 ### What's Changed
