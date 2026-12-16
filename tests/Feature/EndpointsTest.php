@@ -611,10 +611,11 @@ it('uploads business profile photos with serialized metadata', function (string 
 it('uploads the media referenced by a rich message', function () {
     $bot = Nutgram::fake();
 
-    $media = new InputRichMessageMedia();
-    $media->id = 'pic';
-    $media->media = new InputMediaPhoto(
-        media: InputFile::make(fopen('php://temp', 'rb'), 'photo.jpg'),
+    $media = new InputRichMessageMedia(
+        id: 'pic',
+        media: new InputMediaPhoto(
+            media: InputFile::make(fopen('php://temp', 'rb'), 'photo.jpg'),
+        )
     );
 
     $bot->beforeApiRequest(function (Nutgram $bot, array $request) {
@@ -727,15 +728,17 @@ it('uploads the media of a rich message when editing a message', function () {
 it('uploads the media of the poll options', function () {
     $bot = Nutgram::fake();
 
-    $withPhoto = new InputPollOption();
-    $withPhoto->text = 'yes';
-    $withPhoto->media = new InputMediaPhoto(
-        media: InputFile::make(fopen('php://temp', 'rb'), 'yes.jpg'),
+    $withPhoto = new InputPollOption(
+        text: 'yes',
+        media: new InputMediaPhoto(
+            media: InputFile::make(fopen('php://temp', 'rb'), 'yes.jpg'),
+        ),
     );
 
-    $withFileId = new InputPollOption();
-    $withFileId->text = 'no';
-    $withFileId->media = new InputMediaPhoto(media: 'file_id');
+    $withFileId = new InputPollOption(
+        text: 'no',
+        media: new InputMediaPhoto(media: 'file_id'),
+    );
 
     $bot->beforeApiRequest(function (Nutgram $bot, array $request) {
         $data = array_column($request['multipart'], 'contents', 'name');
@@ -779,9 +782,10 @@ it('uploads the media of the poll description and of the quiz explanation', func
 it('sends a poll as multipart with serialized options when there is nothing to upload', function () {
     $bot = Nutgram::fake();
 
-    $option = new InputPollOption();
-    $option->text = 'yes';
-    $option->media = new InputMediaPhoto(media: 'file_id');
+    $option = new InputPollOption(
+        text: 'yes',
+        media: new InputMediaPhoto(media: 'file_id'),
+    );
 
     $bot->beforeApiRequest(function (Nutgram $bot, array $request) {
         expect($request)

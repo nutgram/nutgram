@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SergiX44\Nutgram\Telegram\Types\RichMessage;
 
+use SergiX44\Hydrator\Annotation\OverrideConstructor;
 use SergiX44\Nutgram\Telegram\Types\Input\InputMediaAnimation;
 use SergiX44\Nutgram\Telegram\Types\Input\InputMediaAudio;
 use SergiX44\Nutgram\Telegram\Types\Input\InputMediaDocument;
@@ -18,6 +19,7 @@ use SergiX44\Nutgram\Telegram\Types\Internal\Uploadables;
  * Describes a media element embedded in an outgoing rich message.
  * @see https://core.telegram.org/bots/api#inputrichmessagemedia
  */
+#[OverrideConstructor('bindToInstance')]
 class InputRichMessageMedia extends BaseType implements Uploadables
 {
     /**
@@ -35,6 +37,15 @@ class InputRichMessageMedia extends BaseType implements Uploadables
 
     public function uploadables(): array
     {
-        return ['media' => $this->media ?? null];
+        return ['media' => $this->media];
+    }
+
+    public function __construct(
+        string $id,
+        InputMediaAnimation|InputMediaAudio|InputMediaDocument|InputMediaPhoto|InputMediaVideo|InputMediaVoiceNote $media,
+    ) {
+        parent::__construct();
+        $this->id = $id;
+        $this->media = $media;
     }
 }
