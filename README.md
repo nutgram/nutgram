@@ -28,7 +28,7 @@
 
 > The Telegram bot framework that doesn't drive you nuts.
 
-This framework takes advantage of the latest **PHP 8.2** features, and tries to make the **speed**, **scalability** and
+This framework takes advantage of the latest **PHP 8.4** features, and tries to make the **speed**, **scalability** and
 **flexibility** of use its strength, it will allow you to quickly make simple bots, but at the same time, it provides
 more **advanced features** to handle even the most complicated flows.
 
