@@ -117,7 +117,6 @@ trait ValidatesWebData
 
         // sort and stringify the remaining data
         ksort($data);
-        $data = array_filter($data);
         $data = array_map(
             fn ($key, $value): string => sprintf('%s=%s', $key, $value),
             array_keys($data),

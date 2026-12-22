@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use SergiX44\Nutgram\Exception\InvalidDataException;
 use SergiX44\Nutgram\Nutgram;
+use SergiX44\Nutgram\Testing\FakeNutgram;
 use SergiX44\Nutgram\Telegram\Web\WebAppData;
 use SergiX44\Nutgram\Telegram\Web\WebAppUser;
 
@@ -44,3 +45,23 @@ it('fails to validate webapp data with empty string', function () {
     $bot = Nutgram::fake();
     $bot->validateWebAppData('');
 })->throws(InvalidDataException::class);
+
+it('validates webapp data with a start_param of "0"', function () {
+    $bot = Nutgram::fake();
+
+    // data-check-string as described in the Telegram docs: every field except "hash", sorted
+    $fields = [...$this->input, 'start_param' => '0'];
+    ksort($fields);
+    $dataCheckString = implode("\n", array_map(
+        fn (string $key, string $value): string => "$key=$value",
+        array_keys($fields),
+        $fields,
+    ));
+    $secretKey = hash_hmac('sha256', FakeNutgram::TOKEN, 'WebAppData', true);
+    $fields['hash'] = hash_hmac('sha256', $dataCheckString, $secretKey);
+
+    $data = $bot->validateWebAppData(http_build_query($fields));
+
+    expect($data)->toBeInstanceOf(WebAppData::class);
+    expect($data->start_param)->toBe('0');
+});
