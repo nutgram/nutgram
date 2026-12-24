@@ -176,6 +176,31 @@ trait Client
     }
 
     /**
+     * @param list<array{name: int|string, contents: mixed, filename?: string}> $parts
+     */
+    private static function hasUploads(array $parts): bool
+    {
+        return array_any($parts, fn (array $part): bool => isset($part['filename']) || !is_scalar($part['contents']));
+    }
+
+    /**
+     * Requests made by the handlers must not be sent as the webhook response in place of the current one.
+     */
+    private function fireBeforeApiRequest(array $request, string $endpoint): mixed
+    {
+        $asResponse = $this->enableAsResponse;
+        $this->enableAsResponse = false;
+
+        $requestPost = $this->fireHandlersBy(self::BEFORE_API_REQUEST, [$request, $endpoint]);
+
+        if ($asResponse) {
+            $this->enableAsResponse = true;
+        }
+
+        return $requestPost ?? $request;
+    }
+
+    /**
      * @throws GuzzleException
      * @throws JsonException
      * @throws TelegramException
@@ -186,9 +211,6 @@ trait Client
         string $mapTo = UnknownType::class,
         array $options = []
     ): mixed {
-        // uploads cannot be sent as a webhook response, and asResponse() must not carry over to the next request
-        $this->enableAsResponse = false;
-
         $parameters = [];
         foreach (array_filter_null($multipart) as $name => $contents) {
             foreach (self::multipartParts($contents, $name) as $part) {
@@ -201,8 +223,16 @@ trait Client
         $request = ['multipart' => $parameters, ...$options];
 
         try {
-            $requestPost = $this->fireHandlersBy(self::BEFORE_API_REQUEST, [$request, $endpoint]);
-            $requestData = $requestPost ?? $request;
+            $requestData = $this->fireBeforeApiRequest($request, $endpoint);
+
+            if ($this->enableAsResponse
+                && !self::hasUploads($requestData['multipart'])
+                && $this->respondAsWebhook($endpoint, array_column($requestData['multipart'], 'contents', 'name'))) {
+                return null;
+            }
+
+            // uploads cannot be sent as a webhook response, and asResponse() must not carry over to the next request
+            $this->enableAsResponse = false;
 
             $this->logRequest(
                 endpoint: $endpoint,
@@ -247,8 +277,7 @@ trait Client
         $request = ['json' => $json, ...$options];
 
         try {
-            $requestPost = $this->fireHandlersBy(self::BEFORE_API_REQUEST, [$request, $endpoint]);
-            $requestData = $requestPost ?? $request;
+            $requestData = $this->fireBeforeApiRequest($request, $endpoint);
 
             if ($this->respondAsWebhook($endpoint, $requestData['json'])) {
                 return null;
