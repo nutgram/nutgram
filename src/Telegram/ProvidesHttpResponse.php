@@ -11,6 +11,16 @@ trait ProvidesHttpResponse
 {
     protected bool $enableAsResponse = false;
 
+    /**
+     * Sends the next request as the response to the current webhook update, instead of calling the Bot API:
+     * `$bot->asResponse()->sendMessage('Hello')`.
+     *
+     * Telegram gives no result back for it, so the request returns null and its errors are not reported.
+     * It is sent as a normal request when it has a file to upload, when Telegram does not accept the method there
+     * (`get*`, `setWebhook`, `deleteWebhook`, `close` and `logOut`), or when the running mode cannot respond.
+     *
+     * The next request can also be one made while building the arguments: make those requests first.
+     */
     public function asResponse(): self
     {
         $this->enableAsResponse = true;
@@ -30,10 +40,17 @@ trait ProvidesHttpResponse
 
         $this->enableAsResponse = false;
 
+        // Telegram ignores these methods in a webhook response
+        if (str_starts_with($method, 'get') || in_array($method, ['setWebhook', 'deleteWebhook', 'close', 'logOut'], true)) {
+            return false;
+        }
+
         $runningMode = $this->container->get(RunningMode::class);
         if (!$runningMode instanceof RespondsToWebhook || !$runningMode->canRespond()) {
             return false;
         }
+
+        $this->logRequest($method, $parameters, ['as_response' => true]);
 
         $runningMode->respond($method, $parameters);
 

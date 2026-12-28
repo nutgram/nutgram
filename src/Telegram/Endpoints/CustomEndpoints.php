@@ -542,6 +542,11 @@ trait CustomEndpoints
         $chunks = $this->chunkText($caption, Limits::CAPTION_LENGTH);
         $totalChunks = count($chunks);
 
+        // a webhook response could arrive after the messages that follow it
+        if ($totalChunks > 1) {
+            $this->enableAsResponse = false;
+        }
+
         //get reply_markup
         $replyMarkup = $parameters['reply_markup'] ?? null;
         unset($parameters['reply_markup']);
