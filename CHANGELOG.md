@@ -2,6 +2,19 @@
 
 All notable changes to `nutgram` will be documented in this file.
 
+## 5.0.8 - 2026-12-28
+
+### What's Changed
+
+* fix: keep falsy values when validating web app and login data by @shaurya703 in https://github.com/nutgram/nutgram/pull/1056
+* feat: update asResponse by @sergix44 in https://github.com/nutgram/nutgram/pull/1057
+
+### New Contributors
+
+* @shaurya703 made their first contribution in https://github.com/nutgram/nutgram/pull/1056
+
+**Full Changelog**: https://github.com/nutgram/nutgram/compare/5.0.7...5.0.8
+
 ## 5.0.7 - 2026-12-16
 
 ### What's Changed
